@@ -208,6 +208,7 @@ table.rec { width: 100%; border-collapse: collapse; min-width: 400px; }
 .tabs { display: inline-flex; background: rgba(255,255,255,.9); border-radius: 999px; padding: 4px; gap: 4px; box-shadow: 0 1px 6px rgba(60,64,67,.12); }
 .tabs button { border: 0; background: transparent; border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--sub); min-height: 44px; white-space: nowrap; }
 .tabs.sm button { padding: 5px 12px; min-height: 44px; font-size: .86em; }
+.lab-note { margin: 6px 2px 0; color: var(--sub); font-weight: 600; }
 .labbox .lab-bottom > * { pointer-events: auto; }
 .tabs button[aria-pressed='true'] { background: var(--p); color: #fff; }
 .predict { border: 2px dashed var(--pt); border-radius: var(--r-lg); padding: 16px 18px; background: var(--ps); }

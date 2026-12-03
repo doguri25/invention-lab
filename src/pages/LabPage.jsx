@@ -42,6 +42,7 @@ export default function LabPage() {
               <li>고무줄을 약하게 하면 테이프는 어떻게 될까요?</li>
               <li>세게 하면 상자는 어떻게 될까요?</li>
               <li>32 cm를 밀면 바퀴는 몇 바퀴 돌까요?</li>
+              <li>「처음 걸기」를 바꾸면 손으로 떼는 길이는 어떻게 달라질까요?</li>
             </ul>
           </section>
         )}

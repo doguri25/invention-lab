@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Stage } from '../three/Stage'
 import { Mascot3D } from '../three/Mascot3D'
 import { RainCoverModel, useRainSim, RainDriver, clock } from '../three/RainCover'
-import { TapeWinderModel, useTapeSim, TapeDriver, START } from '../three/TapeWinder'
+import { TapeWinderModel, useTapeSim, TapeDriver, START, handPeel } from '../three/TapeWinder'
 import { PARTS } from '../data/content'
 import { fmt } from '../lib/physics'
 
@@ -93,6 +93,13 @@ export function RainLab({ mode = 'full', onPart, highlight, labelsDefault = fals
 }
 
 const CLUTCH = [[0, '약하게'], [1, '알맞게'], [2, '세게']]
+// 처음 걸기: 테이프 끝을 감개까지 잇는 방법. [값, 버튼 이름, 설명(cm = 밀기 전에 손으로 떼는 길이)]
+const STARTS = [
+  ['hand', '손으로', (cm) => `손으로 ${cm}\u00a0cm를 먼저 떼어 롤러에 걸치고 감개에 붙여요.`],
+  ['leader', '이음 띠', (cm) => `감개에 달아 둔 띠가 쐐기 앞까지 내려와 있어요. 테이프 끝 ${cm}\u00a0cm만 띠에 붙여요.`],
+  ['tail', '꼬리 잇기', (cm) => `앞 상자에서 남긴 테이프 꼬리에 새 테이프 끝 ${cm}\u00a0cm를 붙여요.`],
+  ['near', '가까이', (cm) => `감개를 롤러 가까이 내려서 손으로 ${cm}\u00a0cm만 떼면 돼요.`],
+]
 
 // 감개가 상자 위를 지나가는 동안 카메라가 옆에서 따라간다
 function FollowX({ x }) {
@@ -111,6 +118,7 @@ function FollowX({ x }) {
 export function TapeLab({ mode = 'full', onPart, highlight, labelsDefault = false, autoRotate = false, mascot = true, bare = false }) {
   const sim = useTapeSim()
   const [labels, setLabels] = useState(labelsDefault)
+  const [start, setStart] = useState('hand')
   useEffect(() => {
     if (mode !== 'demo') return
     sim.setPlaying(true)
@@ -120,12 +128,14 @@ export function TapeLab({ mode = 'full', onPart, highlight, labelsDefault = fals
   }, [sim.playing, sim.d, mode]) // eslint-disable-line
   const state = sim.clutch === 0 ? ['warn', '테이프가 처져요'] : sim.tear ? ['bad', '상자 종이가 뜯겨요'] : ['', sim.d > 0 ? '잘 감기고 있어요' : '밀 준비']
   const cm = sim.d * 10
+  const full = mode === 'full' && !bare
   return (
     <>
-      <Stage camera={[START + 2.4, 2.9, 6.0]} target={[START, 0.7, 0]} minD={2.5} maxD={10} autoRotate={autoRotate} label="테이프 감개 3D 모형">
+      {/* 아래쪽 조작 칸이 가리지 않게, 조작 칸이 있는 화면에서는 모형을 위쪽에 둔다 */}
+      <Stage camera={[START + 2.4, full ? 2.25 : 2.9, 6.0]} target={[START, full ? 0.05 : 0.7, 0]} minD={2.5} maxD={10} autoRotate={autoRotate} label="테이프 감개 3D 모형">
         <TapeDriver sim={sim} />
         {!autoRotate && <FollowX x={START - sim.d} />}
-        <TapeWinderModel d={sim.d} wound={sim.wound} slack={sim.slack} tear={sim.tear} labels={labels} onPart={onPart} highlight={highlight} />
+        <TapeWinderModel d={sim.d} wound={sim.wound} slack={sim.slack} tear={sim.tear} labels={labels} onPart={onPart} highlight={highlight} start={start} />
         {mascot && <Mascot3D kind="tape" position={[-1.75, 0, 1.0]} scale={0.42} cheer={Math.floor(sim.d)} rotationY={0.4} mood={sim.tear ? 'wow' : 'smile'} />}
       </Stage>
       {!bare && (
@@ -155,6 +165,13 @@ export function TapeLab({ mode = 'full', onPart, highlight, labelsDefault = fals
                   {CLUTCH.map(([c, l]) => <button key={l} aria-pressed={sim.clutch === c} onClick={() => sim.setClutch(c)}>{l}</button>)}
                 </div>
               </div>
+              <div className="ctrl" style={{ marginTop: 6 }}>
+                <label>처음 걸기</label>
+                <div className="tabs sm" role="group" aria-label="테이프 끝을 감개까지 잇는 방법">
+                  {STARTS.map(([k, l]) => <button key={k} aria-pressed={start === k} onClick={() => { sim.setPlaying(false); sim.setD(0); setStart(k) }}>{l}</button>)}
+                </div>
+              </div>
+              <p className="small lab-note" role="status">{STARTS.find((x) => x[0] === start)[2](fmt(handPeel(start) * 10, 0))}</p>
             </div>
           )}
         </div>

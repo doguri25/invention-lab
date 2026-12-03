@@ -77,32 +77,74 @@ function beltPoints(A, rA, B, rB) {
   ]
 }
 
-export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, labels = false, onPart, highlight, see = true }) {
+// 테이프 길: 쐐기 날이 들어 올린 곳 → 롤러 앞을 돌아 뒤로 꺾임 → 감개 아래쪽에 닿아 감김
+function tapePath(x, reelP, reelR, slack = 0) {
+  const p0 = [x + P.wedge[0], 0.012]
+  const rc = [x + P.roller[0], P.roller[1]], rr = ROLLER_R + 0.005
+  const ec = [x + reelP[0], reelP[1]], er = reelR + 0.005
+  const a1 = tanFromPoint(p0, rc, rr, true)
+  let a2 = crossTangent(rc, rr, ec, er)
+  while (a2 > a1) a2 -= Math.PI * 2
+  const pts = [p0, ...arc(rc[0], rc[1], rr, a1, a2, 14)]
+  const from = pts[pts.length - 1], b0 = a2 + Math.PI
+  const to = [ec[0] + er * Math.cos(b0), ec[1] + er * Math.sin(b0)]
+  const sag = slack > 0 ? Math.min(0.2, slack * 0.2) : 0
+  for (let i = 1; i < 10; i++) { const t = i / 10; pts.push([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - sag * 4 * t * (1 - t)]) }
+  arc(ec[0], ec[1], er, b0, b0 + 1.9, 12).forEach((q) => pts.push(q))
+  return pts
+}
+const pathLen = (pts) => pts.reduce((sum, q, i) => (i ? sum + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0), 0)
+// 길 위에서 처음부터 잰 길이 s0~s1 구간만 잘라 낸다
+function cut(pts, s0, s1) {
+  const out = []
+  let acc = 0
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const lo = Math.max(s0, acc), hi = Math.min(s1, acc + l)
+    if (l > 0 && hi > lo) {
+      const at = (v) => { const t = (v - acc) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] }
+      if (!out.length) out.push(at(lo))
+      out.push(at(hi))
+    }
+    acc += l
+  }
+  return out.length > 1 ? out : null
+}
+
+// 처음 걸기: 테이프 끝을 감개까지 잇는 네 가지 방법
+// hand 손으로 떼어 걸기 / leader 이음 띠 / tail 앞 상자 테이프 꼬리 / near 감개를 롤러 가까이
+const REEL_NEAR = [-0.6, 0.5]
+const JOIN = 0.25 // 이음 띠에 겹쳐 붙이는 길이(2.5 cm)
+const reelPos = (start) => (start === 'near' ? REEL_NEAR : P.reel)
+const woundBefore = (start) => (start === 'tail' ? 3 : 0) // 꼬리 잇기는 앞 상자 테이프가 이미 감겨 있다
+const reelRadius = (start, wound) => REEL_R0 + Math.min(0.06, (wound + woundBefore(start)) * 0.012)
+// 밀기 전에 손으로 떼어야 하는 테이프 길이(단위 10 cm)
+export function handPeel(start = 'hand') {
+  if (start === 'leader' || start === 'tail') return 0.05 + JOIN
+  const r = reelRadius(start, 0) + 0.005
+  return pathLen(tapePath(0, reelPos(start), r)) - 1.9 * r + JOIN
+}
+
+export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, labels = false, onPart, highlight, see = true, start = 'hand' }) {
   const x = START - d
   const wheelA = d / WHEEL_R
-  const reelR = REEL_R0 + Math.min(0.06, wound * 0.012)
+  const reelP = reelPos(start)
+  const reelR = reelRadius(start, wound)
+  const lead = start === 'leader' || start === 'tail'
   const reelA = wheelA * 2 * (wound > 0 ? Math.min(1, wound / Math.max(0.001, d * 1.0)) : 0)
   const hit = (id) => (e) => { if (onPart) { e.stopPropagation(); onPart(id) } }
   const em = (id) => (highlight === id ? '#ffb300' : '#000000')
 
-  // 테이프 길: 쐐기 날이 들어 올린 곳 → 롤러 앞을 돌아 뒤로 꺾임 → 감개 아래쪽에 닿아 감김
   const peel = x + P.wedge[0]
-  const path = useMemo(() => {
-    const p0 = [peel, 0.012]
-    const rc = [x + P.roller[0], P.roller[1]], rr = ROLLER_R + 0.005
-    const ec = [x + P.reel[0], P.reel[1]], er = reelR + 0.005
-    const a1 = tanFromPoint(p0, rc, rr, true)
-    let a2 = crossTangent(rc, rr, ec, er)
-    while (a2 > a1) a2 -= Math.PI * 2
-    const pts = [p0, ...arc(rc[0], rc[1], rr, a1, a2, 14)]
-    const from = pts[pts.length - 1], b0 = a2 + Math.PI
-    const to = [ec[0] + er * Math.cos(b0), ec[1] + er * Math.sin(b0)]
-    const sag = slack > 0 ? Math.min(0.2, slack * 0.2) : 0
-    for (let i = 1; i < 10; i++) { const t = i / 10; pts.push([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - sag * 4 * t * (1 - t)]) }
-    arc(ec[0], ec[1], er, b0, b0 + 1.9, 12).forEach((p) => pts.push(p))
-    return pts
-  }, [peel, x, slack, reelR])
-  const geo = useMemo(() => stripGeo(path), [path])
+  const path = useMemo(() => tapePath(x, reelP, reelR, slack), [x, reelP, reelR, slack])
+  // 이음 띠를 쓸 때: 쐐기 쪽은 테이프, 겹쳐 붙인 자리, 감개 쪽은 이음 띠. 밀수록 이음 자리가 감개로 올라간다
+  const total = useMemo(() => pathLen(path), [path])
+  const joinAt = lead ? Math.min(total, 0.05 + wound) : total
+  const geo = useMemo(() => { const c = cut(path, 0, joinAt); return c && stripGeo(c) }, [path, joinAt])
+  const joinGeo = useMemo(() => { const c = lead && cut(path, joinAt, joinAt + JOIN); return c ? stripGeo(c, TAPE_W, 0.022) : null }, [path, joinAt, lead])
+  const leadGeo = useMemo(() => { const c = lead && cut(path, joinAt + JOIN, total); return c ? stripGeo(c, TAPE_W, 0.012) : null }, [path, joinAt, lead, total])
+  const leadMid = useMemo(() => { const c = lead && cut(path, joinAt + JOIN, total); return c ? c[Math.min(c.length - 1, 4)] : null }, [path, joinAt, lead, total])
+  const leadColor = start === 'tail' ? '#e0a94a' : '#8ab4f8'
   const left = useMemo(() => stripGeo([[-BOX_L / 2, 0.006], [peel, 0.006]], TAPE_W, 0.006), [peel])
 
   const wedgeGeo = useMemo(() => {
@@ -114,9 +156,9 @@ export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, lab
     return g
   }, [])
   const beltGeo = useMemo(() => {
-    const pts = beltPoints(P.wheel, PUL_WHEEL, P.reel, PUL_REEL).map(([a, b]) => new THREE.Vector3(a, b, PUL_Z))
+    const pts = beltPoints(P.wheel, PUL_WHEEL, reelP, PUL_REEL).map(([a, b]) => new THREE.Vector3(a, b, PUL_Z))
     return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'centripetal'), 180, 0.017, 6, true)
-  }, [])
+  }, [reelP])
 
   return (
     <group>
@@ -142,7 +184,11 @@ export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, lab
         </mesh>
       ))}
       {/* 벗겨진 테이프 */}
-      <mesh geometry={geo}><meshStandardMaterial color={C.amber} transparent opacity={0.92} side={THREE.DoubleSide} roughness={0.3} /></mesh>
+      {geo && <mesh geometry={geo}><meshStandardMaterial color={C.amber} transparent opacity={0.92} side={THREE.DoubleSide} roughness={0.3} /></mesh>}
+      {/* 이음 띠(또는 앞 상자 테이프 꼬리)와 겹쳐 붙인 자리 */}
+      {leadGeo && <mesh geometry={leadGeo}><meshStandardMaterial color={leadColor} side={THREE.DoubleSide} roughness={0.35} /></mesh>}
+      {joinGeo && <mesh geometry={joinGeo}><meshStandardMaterial color="#c98a1e" side={THREE.DoubleSide} roughness={0.4} /></mesh>}
+      <Label visible={labels && !!leadMid} position={leadMid ? [leadMid[0] - 0.05, leadMid[1] + 0.3, 0.5] : [0, 0, 0]}>{start === 'tail' ? '앞 상자 테이프 꼬리' : '이음 띠'}</Label>
 
       {/* 장치 */}
       <group position={[x, 0, 0]}>
@@ -196,7 +242,7 @@ export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, lab
           </mesh>
         </group>
         {/* 감개: 축 → 종이심(빼낼 수 있음) → 감긴 테이프. 앞쪽에 작은 풀리 */}
-        <group position={[P.reel[0], P.reel[1], 0]} rotation={[0, 0, reelA]} onClick={hit('reel')}>
+        <group position={[reelP[0], reelP[1], 0]} rotation={[0, 0, reelA]} onClick={hit('reel')}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.025, 0.025, 0.8, 12]} />
             <meshStandardMaterial color={C.steel} metalness={0.3} roughness={0.4} />
@@ -225,11 +271,11 @@ export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, lab
             <boxGeometry args={[0.02, 0.038, 0.002]} />
             <meshStandardMaterial color="#8a6a3c" />
           </mesh>
-          {wound > 0.02 && (
+          {wound + woundBefore(start) > 0.02 && (
             <>
               <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
                 <cylinderGeometry args={[reelR, reelR, TAPE_W, 40, 1, true]} />
-                <meshStandardMaterial color={C.amber} roughness={0.3} transparent opacity={0.95} emissive={em('reel')} emissiveIntensity={0.6} />
+                <meshStandardMaterial color={start === 'leader' && leadGeo ? leadColor : C.amber} roughness={0.3} transparent opacity={0.95} emissive={em('reel')} emissiveIntensity={0.6} />
               </mesh>
               {[0.241, -0.241].map((z) => (
                 <mesh key={z} position={[0, 0, z]} rotation={[0, z > 0 ? 0 : Math.PI, 0]}>
@@ -264,8 +310,8 @@ export function TapeWinderModel({ d = 0, wound = 0, slack = 0, tear = false, lab
         </group>
         <Label visible={labels} n={1} position={[P.wedge[0] + 0.2, -0.16, 0.7]}>쐐기</Label>
         <Label visible={labels} n={2} position={[P.wheel[0] + 0.3, -0.05, 0.7]}>구름 바퀴</Label>
-        <Label visible={labels} n={3} position={[0.5, 0.42, 0.7]}>고무줄 벨트</Label>
-        <Label visible={labels} n={4} position={[P.reel[0], P.reel[1] + 0.38, 0.5]}>감개</Label>
+        <Label visible={labels} n={3} position={[(P.wheel[0] + reelP[0]) / 2 + 0.05, (P.wheel[1] + reelP[1]) / 2 - 0.13, 0.7]}>고무줄 벨트</Label>
+        <Label visible={labels} n={4} position={[reelP[0], reelP[1] + 0.38, 0.5]}>감개</Label>
         <Label visible={labels} n={5} position={[P.roller[0] - 0.28, P.roller[1] + 0.22, 0.7]}>벗김 롤러</Label>
         <Label visible={labels} n={6} position={[1.1, 1.92, 0]}>손잡이</Label>
       </group>
