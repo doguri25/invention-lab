@@ -266,7 +266,8 @@ export const EXTRA = {
 // 세션에 보강 내용을 붙인다. why가 붙은 카드는 실험 뒤 「왜 그럴까요?」에 나온다.
 export function enrich(s, work) {
   const a = EXTRA.common[s.n] || {}, b = (EXTRA[work] && EXTRA[work][s.n]) || {}
-  const cat = (k) => [...(a[k] || []), ...(b[k] || [])]
+  const over = s.over || {}
+  const cat = (k) => over[k] || [...(a[k] || []), ...(b[k] || [])]
   const hints = { ...(a.hints || {}), ...(b.hints || {}) }
   const cards = cat('learn')
   return {

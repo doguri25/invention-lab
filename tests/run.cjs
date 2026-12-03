@@ -4,7 +4,7 @@ const { spawn, spawnSync, execSync } = require('child_process')
 const http = require('http')
 const path = require('path')
 const ROOT = path.join(__dirname, '..')
-const ALL = ['check-flow', 'flow', 'flow2', 'save-race', 'no-webgl', 'nav', 'breaks', 'audit']
+const ALL = ['check-flow', 'flow', 'flow2', 'screen2', 'save-race', 'no-webgl', 'nav', 'breaks', 'audit']
 const pick = process.argv.slice(2)
 const list = pick.length ? ALL.filter((t) => pick.includes(t)) : ALL
 const up = () => new Promise((res) => { http.get('http://localhost:4173/', (r) => { r.resume(); res(true) }).on('error', () => res(false)) })

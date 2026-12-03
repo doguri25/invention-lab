@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { api } from '../lib/api'
-import { SESSIONS, WORKS, GLOSSARY } from '../data/content'
+import { SESSIONS, WORKS, GLOSSARY, sessionsFor } from '../data/content'
 import { TEACH, GUIDE, pick, tagOf, MICROBIT_SHOPS } from '../data/guide'
 import { sessionProgress } from '../lib/progress'
 import { go } from '../lib/router'
@@ -127,7 +127,7 @@ function Dashboard({ students }) {
       ) : (
         <div className="t-grid">
           {list.map((s) => {
-            const ss = SESSIONS[s.work]
+            const ss = sessionsFor(s.work, s.records)
             const stamps = ss.filter((x) => s.feedback[x.key]?.stamp).length
             return (
               <a key={s.id} href={`#/teacher/s/${s.id}`} className={'s-card work-' + s.work} style={{ textDecoration: 'none', color: 'var(--ink)' }}>
@@ -215,7 +215,7 @@ function Manage({ pin, s, onDone }) {
 
 function Detail({ pin, s, n, onDone }) {
   if (!s) return <p className="panel muted">학생을 찾을 수 없어요. <a href="#/teacher">학생 현황으로</a></p>
-  const ss = SESSIONS[s.work]
+  const ss = sessionsFor(s.work, s.records)
   const sess = ss[Math.min(5, Math.max(0, n - 1))]
   const d = s.records[sess.key]?.data || {}
   const at = s.records[sess.key]?.at
@@ -240,7 +240,7 @@ function Detail({ pin, s, n, onDone }) {
       <div className="split" style={{ gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr)' }}>
         <div className="stack" style={{ gap: 16 }}>
           <section className="panel">
-            <div className="sec-t"><span className="badge">{sess.n}</span><h2>{sess.title}</h2><span className="note">{at ? `마지막 기록 ${ago(at)}` : '아직 기록 없음'} · {Math.round(sessionProgress(sess, d) * 100)}%</span></div>
+            <div className="sec-t"><span className="badge">{sess.n}</span><h2>{sess.title}</h2>{sess.way === 'screen' && <span className="chip green">화면 실험으로 배움</span>}<span className="note">{at ? `마지막 기록 ${ago(at)}` : '아직 기록 없음'} · {Math.round(sessionProgress(sess, d) * 100)}%</span></div>
             {d.predict && <p><b>예상</b> {d.predict} {sess.lab?.predict?.answer && <span className={'chip ' + (d.predict === sess.lab.predict.answer ? 'green' : 'gray')}>{d.predict === sess.lab.predict.answer ? '맞음' : `정답 ${sess.lab.predict.answer}`}</span>}</p>}
             {d.observe && <p style={{ marginTop: 6 }}><b>관찰</b> {d.observe}</p>}
             {prev && d.recallq !== undefined && (() => { const q = prev.quiz[d.recallqi ?? 0]; return q ? <p style={{ marginTop: 6 }}><b>지난 시간 돌아보기</b> {q.q} → <span style={{ fontWeight: 700, color: d.recallq === q.answer ? 'var(--green)' : 'var(--red)' }}>{q.options[d.recallq]}{d.recallq === q.answer ? ' ○' : ` × (정답 ${q.options[q.answer]})`}</span></p> : null })()}
@@ -372,12 +372,12 @@ function Science({ items }) {
   )
 }
 
-function AnswerKey({ n, work }) {
+function AnswerKey({ n, work, way }) {
   const works = work === 'all' ? ['rain', 'tape'] : [work]
   return (
     <div className="stack" style={{ gap: 18 }}>
       {works.map((w) => {
-        const s = SESSIONS[w][n - 1]
+        const s = way === 'screen' && SESSIONS[w][n - 1].screen ? SESSIONS[w][n - 1].screen : SESSIONS[w][n - 1]
         const thinks = (s.think || []).filter((t) => t.type !== 'table')
         return (
           <div key={w} className={'work-' + w + ' key-block'}>
@@ -408,10 +408,15 @@ function AnswerKey({ n, work }) {
 }
 
 function Plan({ n, sec }) {
-  const T = TEACH[n]
+  const T0 = TEACH[n]
   const both = n >= 3 && n <= 5
   const [work, setWork] = useState('all')
-  useEffect(() => { setWork('all') }, [n])
+  // 배우는 방법이 둘인 차시(2차시): 실험으로 / 화면으로
+  const [way, setWay] = useState('real')
+  useEffect(() => { setWork('all'); setWay('real') }, [n])
+  const screen = way === 'screen' && !!T0.screen
+  const T = screen ? { ...T0, ...T0.screen } : T0
+  const SX = (w) => { const x = SESSIONS[w][n - 1]; return screen && x.screen ? x.screen : x }
   const f = (arr) => pick(arr, work)
   const ws = both ? (work === 'all' ? ['rain', 'tape'] : [work]) : ['rain']
   const sciences = (T.science || []).filter((c) => work === 'all' || !c.w || c.w === work)
@@ -422,7 +427,7 @@ function Plan({ n, sec }) {
       <div className="sess-head">
         <span className="nbadge" style={{ background: 'var(--green)' }}>{n}</span>
         <div className="sess-title">
-          <span className="chip green">{n}차시 지도안 · {T.when} · 40분</span>
+          <span className="chip green">{n}차시 지도안 · {T.when} · 40분{screen ? ' · 화면 실험' : ''}</span>
           <h1>{T.title}</h1>
         </div>
         <nav className="dots" aria-label="차시 고르기">{[1, 2, 3, 4, 5, 6].map((x) => <a key={x} href={`#/teacher/plan/${x}`} className={x === n ? 'on' : ''} aria-current={x === n ? 'page' : undefined}>{x}</a>)}</nav>
@@ -433,13 +438,19 @@ function Plan({ n, sec }) {
         <a className="btn small" href={`#/teacher/show/${work === 'tape' ? 'tape' : 'rain'}/${n}`}>수업 화면 열기</a>
         <button className="btn ghost small" onClick={() => window.print()}>인쇄</button>
       </div>
-      <SectionNav items={toc} label="지도안 구역" base={`/teacher/plan/${n}`} start={sec} dep={n + work}>
+      <SectionNav items={toc} label="지도안 구역" base={`/teacher/plan/${n}`} start={sec} dep={n + work + way}>
         <label className="snav-pick">
           <span className="sr">차시 고르기</span>
           <select value={n} onChange={(e) => go('/teacher/plan/' + e.target.value)}>
             {[1, 2, 3, 4, 5, 6].map((x) => <option key={x} value={x}>{x}차시 {TEACH[x].title}</option>)}
           </select>
         </label>
+        {T0.screen && (
+          <div className="tabs sm" role="group" aria-label="배우는 방법 고르기">
+            <button aria-pressed={!screen} onClick={() => setWay('real')}>실험으로</button>
+            <button aria-pressed={screen} onClick={() => setWay('screen')}>화면으로</button>
+          </div>
+        )}
         {both && (
           <div className="tabs sm" role="group" aria-label="작품 고르기">
             <button aria-pressed={work === 'all'} onClick={() => setWork('all')}>두 작품</button>
@@ -474,7 +485,7 @@ function Plan({ n, sec }) {
         <SecT id="p-link" title="앞뒤 차시와 이어지는 곳" note="학생 화면 첫머리와 끝에 같은 말이 나옵니다" />
         <div className="link-grid">
           {ws.map((w) => {
-            const x = SESSIONS[w][n - 1]
+            const x = SX(w)
             return (
               <div key={w} className={'work-' + w + ' link-row'}>
                 <div className="link-c"><b>지난 시간에서</b><p>{x.bridge || '첫 시간입니다. 계획서를 처음 함께 읽습니다.'}</p></div>
@@ -497,15 +508,15 @@ function Plan({ n, sec }) {
           ))}</tbody>
         </table></div>
         <details className="qa open-t" style={{ marginTop: 12 }}><summary>학생 화면 구역 전체 순서 보기</summary>
-          {ws.map((w) => { const x = SESSIONS[w][n - 1]; return <p key={w}>{sequence(x).filter((t) => t !== 'think' || thinkItems(x).length).map((t, i) => <span key={t} className="app-chip">{i + 1}. {blockName(t, x)}</span>)}</p> })}
+          {ws.map((w) => { const x = SX(w); return <p key={w}>{sequence(x).filter((t) => t !== 'think' || thinkItems(x).length).map((t, i) => <span key={t} className="app-chip">{i + 1}. {blockName(t, x)}</span>)}</p> })}
         </details>
       </section>
 
       <section className="panel">
-        <SecT id="p-3d" title="3D 실험실 쓰는 법" note="진짜 실험을 먼저 하고, 3D로 확인합니다" />
+        <SecT id="p-3d" title={screen ? '화면 실험 쓰는 법' : '3D 실험실 쓰는 법'} note={screen ? '화면 저울과 3D 줄다리기가 실험을 대신합니다' : '진짜 실험을 먼저 하고, 3D로 확인합니다'} />
         <div className="grid-2 inner">
           {ws.map((w) => {
-            const x = SESSIONS[w][n - 1]
+            const x = SX(w)
             const h = labHelp(x.lab.sim, w)
             return (
               <div key={w} className={'work-' + w}>
@@ -555,7 +566,7 @@ function Plan({ n, sec }) {
 
       <section className="panel">
         <SecT id="p-key" title="정답과 예시 답" note="실험값은 학생 결과를 그대로 인정" />
-        <AnswerKey n={n} work={both ? work : 'rain'} />
+        <AnswerKey n={n} work={both ? work : 'rain'} way={way} />
       </section>
 
       <section className="panel">

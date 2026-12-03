@@ -5,9 +5,12 @@ const { TEACH, pick } = await import(R + 'guide.js')
 const { blockName, sequence } = await import(R + 'blocks.js')
 const strip = (x) => x.replace(/[ ⁠]/g, (c) => (c === ' ' ? ' ' : ''))
 let bad = 0
-for (const w of ['rain', 'tape']) for (const s of SESSIONS[w]) {
+// 배우는 방법이 둘인 차시는 화면 실험 판도 함께 본다
+const ALL = (w) => SESSIONS[w].flatMap((s) => (s.screen ? [s, s.screen] : [s]))
+for (const w of ['rain', 'tape']) for (const s of ALL(w)) {
   const seq = sequence(s), names = seq.map((t) => strip(blockName(t, s)))
-  const rows = pick(TEACH[s.n].flow, w)
+  const T = s.way === 'screen' ? { ...TEACH[s.n], ...TEACH[s.n].screen } : TEACH[s.n]
+  const rows = pick(T.flow, w)
   let ptr = 0; const used = new Set(); let prevEnd = 0
   for (const r of rows) {
     const [a, b] = r[0].replace('분', '').split('~').map(Number)
@@ -36,5 +39,5 @@ for (const w of ['rain', 'tape']) for (const s of SESSIONS[w]) {
   for (const rc of s.recall || []) { const src = SESSIONS[w].find((x) => x.key === rc.from); const rows = [...(src.record ? src.record.rows : []), ...(src.record2 ? src.record2.rows : [])]; if (!rows.some((x) => x.id === rc.id)) { console.log(`RECALL ${w} ${s.n}: ${rc.from}.${rc.id} 없음`); bad++ } }
   // 그림 파일
 }
-console.log(bad ? `문제 ${bad}개` : '지도안 흐름과 학생 화면 순서가 모두 맞음(12개 차시)')
+console.log(bad ? `문제 ${bad}개` : '지도안 흐름과 학생 화면 순서가 모두 맞음(12개 차시와 화면 실험 판 2개)')
 if (bad) process.exitCode = 1

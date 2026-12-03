@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../lib/store'
-import { SESSIONS } from '../data/content'
+import { wayOf, sessionsFor } from '../data/content'
 import { sequence, blockName, blockShort } from '../data/blocks'
 import { blockState, sessionProgress, thinkItems, firstOpen } from '../lib/progress'
 import { Section, Talk, Tools, Picks, RecordTable, Stairs, Think, Quiz, LineChart, SERIES, Learn, Callout, avgOf } from '../components/ui'
 import { StepList, Fig, Create, BarChart, Wave, Cookie, Stamp, useNarrow } from '../components/extra'
 import { LabFrame } from '../labs/LabFrame'
+import { ScaleLab } from '../components/ScaleLab'
 import { fmt } from '../lib/physics'
 import { rich } from '../lib/rich'
 import { Icon } from '../components/Icon'
@@ -27,7 +28,8 @@ function Recall({ s, prev, data, set, records, work }) {
   }, [s.key]) // eslint-disable-line
   const q = prev.quiz[qi]
   const v = data.recallq
-  const rows = (s.recall || []).map((r) => ({ ...r, v: avgOf(records[r.from], r.id) }))
+  // 지난 차시를 화면 실험으로 했으면 그 값(v…)을 보여 주고, 화면 실험 값이라고 알려 준다
+  const rows = (s.recall || []).map((r) => { const scr = (records[r.from] || {}).way === 'screen'; return { ...r, scr, v: avgOf(records[r.from], (scr ? 'v' : '') + r.id) } })
   return (
     <>
       <Talk work={work} expr="think" text={s.bridge} />
@@ -38,7 +40,7 @@ function Recall({ s, prev, data, set, records, work }) {
         </div>
         {rows.map((r) => (
           <div className="recall-card" key={r.from + r.id}>
-            <b>{r.label}</b>
+            <b>{r.label}{r.scr && <span className="chip mini">화면 실험</span>}</b>
             {Number.isFinite(r.v)
               ? <p className="recall-num">{fmt(r.v, 1)} <small>{r.unit}</small>{r.mul && <span className="recall-mul">{r.mulLabel} {fmt(r.v * r.mul, 1)} {r.unit}</span>}</p>
               : <p className="muted">아직 재지 않았어요. <a href={`#/s/${r.from.slice(1)}/record`}>{r.from.slice(1)}차시 기록표 보기</a></p>}
@@ -142,10 +144,11 @@ function Strip({ seq, s, states, active, work, value }) {
 export default function Session({ n, sec }) {
   const user = useApp((st) => st.user)
   const work = user.work
-  const list = SESSIONS[work]
-  const s = list[Math.min(5, Math.max(0, n - 1))]
   const records = useApp((st) => st.records)
+  const list = useMemo(() => sessionsFor(work, records), [work, (records.s2 || {}).way]) // eslint-disable-line
+  const s = list[Math.min(5, Math.max(0, n - 1))]
   const data = records[s.key] || {}
+  const ways = !!(s.screen || s.way) // 배우는 방법을 고를 수 있는 차시
   const sk = records['k' + s.n] || {}
   const fb = useApp((st) => st.feedback[s.key])
   const setField = useApp((st) => st.setField)
@@ -192,7 +195,7 @@ export default function Session({ n, sec }) {
     }, { rootMargin: '-22% 0px -62% 0px' })
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [s.key, narrow]) // eslint-disable-line
+  }, [s.key, s.way, narrow]) // eslint-disable-line
   useEffect(() => { if (active !== 'mission') setLast(s.n, active) }, [active]) // eslint-disable-line
 
   const lab = s.lab && (
@@ -219,13 +222,18 @@ export default function Session({ n, sec }) {
       case 'recall': return sect(t, { note: '2분이면 돼요' }, <Recall s={s} prev={prev} data={data} set={set} records={records} work={work} />)
       case 'learn': return s.learn.length ? sect(t, { note: '시작하기 전에 읽어요' }, <>
         <Learn items={s.learn} />
-        {!s.steps && <Callout tone="info" title="이렇게 하면 쉬워요" items={s.tips} />}
+        {!s.steps && !s.vscale && <Callout tone="info" title="이렇게 하면 쉬워요" items={s.tips} />}
       </>) : null
       case 'predict': return s.lab && s.lab.predict ? sect(t, { note: '해 보기 전에 먼저' }, <div className="predict">
         <p className="quiz-q">{s.lab.predict.q}</p>
         <Picks options={s.lab.predict.options} value={data.predict} onChange={(o) => set('predict', o)} />
         <p className="small" style={{ marginTop: 10 }}>{data.predict ? '예상을 적었어요. 맞는지는 실험으로 확인해요. 결과가 달라도 괜찮아요. 왜 다른지 찾는 것이 탐구예요.' : '맞히지 않아도 돼요. 내 생각을 하나 골라요.'}</p>
       </div>) : null
+      case 'vscale': return sect(t, { note: '화면 저울을 눌러서 해요' }, <>
+        <StepList items={s.vscale.items} />
+        <ScaleLab data={data} onFill={set} rowId={s.record.rows[0].id} cols={s.record.cols.length} />
+        <Callout tone="info" title="이렇게 하면 쉬워요" items={s.tips} />
+      </>)
       case 'steps': case 'steps2': {
         const st = s[t]
         const first = firstSteps; firstSteps = false
@@ -246,7 +254,7 @@ export default function Session({ n, sec }) {
       case 'record': case 'record2': {
         const spec = s[t]
         const withGraph = s.graph && t === 'record'
-        return sect(t, { note: '진짜 실험에서 잰 값을 적어요' }, <>
+        return sect(t, { note: s.way === 'screen' ? '화면 실험에서 읽은 값을 적어요' : '진짜 실험에서 잰 값을 적어요' }, <>
           <p className="quiz-q">{spec.title}</p>
           <RecordTable spec={spec} data={data} onChange={set} />
           {spec.avg && <p className="small muted" style={{ marginTop: 8 }}>평균은 저절로 계산돼요. 이상한 값이 나와도 지우지 말고 탐구일지에 까닭을 적어요.</p>}
@@ -258,7 +266,7 @@ export default function Session({ n, sec }) {
         {s.calcNote && <p className="calc-note">{rich(s.calcNote)}</p>}
         <Stairs items={s.calc} data={data} onChange={set} />
       </>)
-      case 'lab': return sect(t, { title: '3D 실험실: ' + s.lab.title, note: narrow ? '' : '오른쪽 화면에서 해요' }, <>
+      case 'lab': return sect(t, { title: s.lab.heading || '3D 실험실: ' + s.lab.title, note: narrow ? '' : '오른쪽 화면에서 해요' }, <>
         {narrow && lab}
         <ol className="guide-list">{s.lab.guide.map((g) => <li key={g}>{rich(g, { kw: false })}</li>)}</ol>
         {s.lab.observeQ && (
@@ -394,6 +402,16 @@ export default function Session({ n, sec }) {
           {list.map((x) => <a key={x.n} href={`#/s/${x.n}`} className={x.n === s.n ? 'on' : ''} aria-current={x.n === s.n ? 'page' : undefined} aria-label={`${x.n}차시`}>{x.n}</a>)}
         </nav>
       </div>
+      {ways && (
+        <div className="way-pick no-print">
+          <b id="way-t">배우는 방법</b>
+          <div className="tabs" role="group" aria-labelledby="way-t">
+            <button type="button" aria-pressed={s.way !== 'screen'} onClick={() => set('way', 'real')}>실험으로 배우기</button>
+            <button type="button" aria-pressed={s.way === 'screen'} onClick={() => set('way', 'screen')}>화면으로 배우기</button>
+          </div>
+          <p className="small">{s.way === 'screen' ? '저울과 빨대 도르래 없이, 화면 속 저울과 3D 실험으로 배워요.' : '저울과 빨대 도르래로 직접 재요. 도구가 없으면 「화면으로 배우기」를 골라요.'} 두 방법의 기록표는 따로 남아요.</p>
+        </div>
+      )}
       <Strip seq={seq} s={s} states={states} active={active} work={work} value={value} />
       {showResume && (
         <div className="resume no-print" role="status">

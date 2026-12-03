@@ -208,6 +208,25 @@ table.rec { width: 100%; border-collapse: collapse; min-width: 400px; }
 .tabs { display: inline-flex; background: rgba(255,255,255,.9); border-radius: 999px; padding: 4px; gap: 4px; box-shadow: 0 1px 6px rgba(60,64,67,.12); }
 .tabs button { border: 0; background: transparent; border-radius: 999px; padding: 8px 16px; font-weight: 700; color: var(--sub); min-height: 44px; white-space: nowrap; }
 .tabs.sm button { padding: 5px 12px; min-height: 44px; font-size: .86em; }
+/* 2차시: 배우는 방법 고르기, 화면 저울 */
+.way-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; padding: 12px 16px; border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow); }
+.way-pick p { flex: 1 1 260px; margin: 0; color: var(--sub); }
+.chip.mini { margin-left: 8px; padding: 2px 8px; font-size: max(12.5px, .78em); vertical-align: 1px; }
+.vlab { margin-top: 16px; padding: 16px; border-radius: var(--r-lg); background: var(--fill); display: grid; gap: 12px; justify-items: start; }
+.vlab-scroll { width: 100%; overflow-x: auto; text-align: center; }
+.vlab-pic { width: 100%; min-width: 380px; max-width: 560px; height: auto; background: var(--paper); border-radius: var(--r-md); }
+.vl-cap { font: 700 16px var(--body); fill: var(--sub); }
+.vl-tick { font: 600 14px var(--body); fill: var(--ink2); }
+.vl-tick.key { fill: var(--red-deep); font-weight: 800; }
+.vl-unit { font: 600 14px var(--body); fill: var(--sub); }
+.vl-lcd { font: 700 24px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; fill: #b7f5c3; }
+.vl-zero { font: 800 15px var(--body); fill: var(--ink2); }
+.vlab-ctrl { display: grid; gap: 8px; width: 100%; }
+.vlab-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vlab-group > b { min-width: 3.6em; color: var(--sub); font-size: .9em; }
+.vlab-msg { margin: 0; padding: 10px 14px; border-radius: var(--r-md); background: var(--paper); font-weight: 600; width: 100%; }
+.vlab-msg.ok { background: var(--green-soft); color: var(--green-deep); }
+.vlab-msg.no { background: var(--red-soft); color: var(--red-deep); }
 .lab-note { margin: 6px 2px 0; color: var(--sub); font-weight: 600; }
 .labbox .lab-bottom > * { pointer-events: auto; }
 .tabs button[aria-pressed='true'] { background: var(--p); color: #fff; }

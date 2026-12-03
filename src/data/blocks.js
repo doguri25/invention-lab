@@ -6,7 +6,8 @@ const NAMES = {
   questions: '전문가 선생님께 물어볼 질문', bring: '12월 12일 챙길 것', quiz: '마무리 퀴즈', end: '마무리',
 }
 export function blockName(token, s) {
-  if (token === 'steps' || token === 'steps2') return s[token].title
+  if (token === 'steps' || token === 'steps2' || token === 'vscale') return s[token].title
+  if (token === 'lab' && s.lab && s.lab.heading) return s.lab.heading
   if (token.startsWith('think:')) { const it = (s.think || []).find((t) => t.id === token.slice(6)); return (it && it.title) || '생각해요' }
   return NAMES[token] || token
 }
@@ -18,6 +19,8 @@ export function sequence(s) {
 const SHORT = { mission: '미션', recall: '돌아보기', learn: '알아 두기', predict: '예상', record: '기록', record2: '기록 2', calc: '계산', lab: '3D 실험', why: '왜?', think: '생각', create: '창의', more: '더 해 보기', recap: '돌아보기', script: '원고', tries: '연습', judge: '예상 질문', questions: '내 질문', bring: '챙길 것', quiz: '퀴즈', end: '마무리', steps: '실험', steps2: '실험 2' }
 export function blockShort(token, s) {
   if (token.startsWith('think:')) return '손 실험'
+  if (token === 'vscale') return '화면 실험 1'
+  if (token === 'lab' && s.lab && s.lab.heading) return '화면 실험 2'
   if (token === 'steps' && s.steps2) return '실험 1'
   if (token === 'steps' && s.n === 1) return '읽기'
   if (token === 'record' && s.record2 && s.order.indexOf('record2') === s.order.indexOf('record') + 2) return '기록 1'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../lib/store'
-import { SESSIONS, WORKS } from '../data/content'
+import { sessionsFor, WORKS } from '../data/content'
 import { Section, RecordTable, Stairs, Think } from '../components/ui'
 import { Create } from '../components/extra'
 
@@ -57,12 +57,12 @@ function Entry({ e, onSave, onDel }) {
 function Summary({ work, records }) {
   return (
     <div className="stack" style={{ gap: 16 }}>
-      {SESSIONS[work].map((s) => {
+      {sessionsFor(work, records).map((s) => {
         const d = records[s.key] || {}
         const any = Object.keys(d).some((k) => k !== '_at')
         return (
           <section key={s.key} className="panel" style={{ breakInside: 'avoid' }}>
-            <div className="sec-t"><span className="badge">{s.n}</span><h2>{s.title}</h2>{!any && <span className="note">아직 기록이 없어요</span>}</div>
+            <div className="sec-t"><span className="badge">{s.n}</span><h2>{s.title}</h2>{s.way === 'screen' && <span className="chip green">화면 실험</span>}{!any && <span className="note">아직 기록이 없어요</span>}</div>
             {any && (
               <div className="stack" style={{ gap: 14 }}>
                 {d.predict && <p><b>예상</b> {d.predict}{d.observe ? ` → ${d.observe}` : ''}</p>}

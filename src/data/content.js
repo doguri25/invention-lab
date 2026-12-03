@@ -37,10 +37,15 @@ export const PARTS = tidy({
   ],
 })
 
+const build = (x, w) => { const s = tidy(enrich(x, w)); if (x.screen) s.screen = tidy(enrich(x.screen, w)); return s }
 export const SESSIONS = {
-  rain: RAW.rain.map((x) => tidy(enrich(x, 'rain'))),
-  tape: RAW.tape.map((x) => tidy(enrich(x, 'tape'))),
+  rain: RAW.rain.map((x) => build(x, 'rain')),
+  tape: RAW.tape.map((x) => build(x, 'tape')),
 }
+// 배우는 방법이 둘인 차시(2차시: 실험으로 / 화면으로)에서 고른 쪽을 돌려준다. d = 그 차시에 적은 내용
+export const wayOf = (s, d) => (s.screen && d && d.way === 'screen' ? s.screen : s)
+// 한 학생의 차시 목록. records = { s1: {...}, ... }(학생 화면) 또는 { s1: { data: {...} }, ... }(교사 화면)
+export const sessionsFor = (work, records = {}) => SESSIONS[work].map((s) => { const r = records[s.key]; return wayOf(s, r && r.data ? r.data : r) })
 export const THINK_CARDS = tidy(CARDS)
 
 // [작품, 낱말, 풀이, 배우는 차시]

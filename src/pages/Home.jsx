@@ -1,6 +1,6 @@
 import { useApp } from '../lib/store'
 import { ErrorBoundary } from '../components/ErrorBoundary'
-import { WORKS, SESSIONS, SCHEDULE } from '../data/content'
+import { WORKS, sessionsFor, SCHEDULE } from '../data/content'
 import { blockName } from '../data/blocks'
 import { sessionProgress, firstOpen } from '../lib/progress'
 import { RainLab, TapeLab } from '../labs/InventionLab'
@@ -19,7 +19,7 @@ export default function Home() {
   const feedback = useApp((s) => s.feedback)
   const last = useApp((s) => s.last)
   const W = WORKS[user.work]
-  const list = SESSIONS[user.work]
+  const list = sessionsFor(user.work, records)
   const prog = list.map((s) => sessionProgress(s, records[s.key]))
   const total = prog.reduce((a, b) => a + b, 0) / list.length
   // 이어서 할 곳: 마지막에 보던 곳이 있으면 거기, 없으면 아직 덜 한 첫 차시

@@ -2,6 +2,7 @@
 // 토막 이름: learn(알아 두기) predict(예상하기) steps/steps2(실험) record/record2(기록) calc(계산)
 //           lab(3D 실험실) why(왜 그럴까요?) think(생각해요) think:<id>(그 질문만 따로) create(창의 활동) more(더 해 보기)
 //           6차시: recap script tries judge questions bring
+//           2차시 화면 실험 판: vscale(화면 저울)
 
 export const CARDS = [
   ['더하기', '무엇을 더하면 더 좋아질까?'],
@@ -65,7 +66,7 @@ const common1 = (k) => ({
   self: ['부품 이름을 말할 수 있어요', '한 문장으로 소개할 수 있어요', '모르는 낱말을 찾았어요'],
 })
 
-const common2 = (k) => ({
+const real2 = (k) => ({
   n: 2, key: 's2', title: '재는 법과 공정한 실험', kicker: '공통',
   bubble: '물 1 mL는 정말 1 g일까? 저울로 직접 재 보자!',
   mission: '저울 영점을 맞추고, 하나만 바꿔서 세 번 재는 법을 익혀요.',
@@ -119,6 +120,60 @@ const common2 = (k) => ({
   ],
   self: ['저울 0을 맞출 수 있어요', '세 번 재서 평균을 냈어요', '하나만 바꿔서 실험했어요'],
 })
+
+// 2차시를 실험 도구 없이 배우는 판(화면 실험). 진짜 실험 판과 같은 차시(s2)에 저장하되,
+// 기록표 칸 이름을 달리해(v…) 화면에서 얻은 값이 진짜로 잰 값과 섞이지 않게 한다.
+const screen2 = (k, real) => ({
+  ...real,
+  way: 'screen',
+  bubble: '저울이 없어도 괜찮아. 화면 속 저울과 도르래로 재는 법을 먼저 익혀 보자!',
+  mission: '저울 영점을 맞추고, 하나만 바꿔서 세 번 재는 법을 화면 실험으로 익혀요.',
+  tools: [['journal', '탐구일지'], ['pencil', '연필']],
+  order: ['learn', 'vscale', 'record', 'predict', 'lab', 'record2', 'why', 'think', 'create', 'more'],
+  steps: undefined, steps2: undefined,
+  vscale: {
+    title: '화면 실험 1. 물 100 mL의 무게',
+    items: [
+      ['scale0', '저울이 0인지 봐요', '아래 화면 저울에 아무것도 없을 때 0.0 g인지 확인해요.'],
+      ['tare', '빈 컵을 올리고 0 맞추기', '「빈 컵 올리기」를 누르면 컵 무게가 나와요. 「0 맞추기」를 누르면 **컵 무게는 빠지고 물 무게만 나와요**.'],
+      ['pour', '물 100 mL를 붓고 읽어요', '계량컵에 물을 받아 **큰 눈금에서 100에 맞춘 뒤** 종이컵에 부어요. 저울 숫자를 기록표에 옮기고 세 번 되풀이해요.'],
+    ],
+  },
+  lab: {
+    sim: 'pulley', title: '빨대 도르래 줄다리기', heading: '화면 실험 2. 빨대 도르래 줄다리기',
+    observeQ: '실을 바꾸니 컵 B가 움직이기 시작하는 물이 어떻게 달라졌나요?',
+    guide: [
+      '「면실」을 고르고, 컵 B가 내려갈 때까지 「물 1 g」과 「한 방울」을 눌러요.',
+      '컵 B가 내려가면 그때의 물 무게가 위쪽에 기록돼요. 「새로 하기」를 눌러 세 번 하고, 기록표의 「처음 실」 줄에 적어요.',
+      '**실 하나만 바꿔** 다시 세 번 하고, 「바꾼 실」 줄에 적어요.',
+    ],
+    predict: real.lab.predict,
+  },
+  record: { title: '화면 실험 1. 물 100 mL의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'vw100', label: '물 100 mL' }] },
+  record2: { title: '화면 실험 2. 움직이기 시작할 때 넣은 물', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'vbase', label: '처음 실' }, { id: 'vchanged', label: '바꾼 실' }] },
+  think: [
+    { id: 'fair', type: 'fair', q: '화면 실험 2는 공정한 실험이었나요?', sample: { changed: '실의 종류', same: '컵, 빨대, 젓가락', measured: '넣은 물의 무게' } },
+    { id: 'diff', type: 'text', q: '세 번 잰 값이 왜 조금씩 달랐을까요?', sample: '계량컵에 물방울이 남기도 하고, 멈추는 순간이 잴 때마다 조금씩 달라서요.' },
+    real.think.find((t) => t.id === 'link'),
+    { id: 'vreal', type: 'text', q: '진짜 저울과 물로 실험할 때는 화면 실험과 무엇이 다를까요? 조심할 점을 하나 써 봐요.', sample: '진짜 저울은 젖으면 고장 나니까 물을 쏟지 않게 조심해요.' },
+  ],
+  // 준비물이 필요한 도움말·더 해 보기·탐구일지 안내는 화면 실험에 맞게 바꾼다(extra.js의 enrich가 읽음)
+  over: {
+    tips: [
+      '계량컵 옆 큰 눈금에서 물 높이가 100 줄에 닿았는지 봐요.',
+      '컵을 비운 뒤에는 물방울이 남아요. 저울이 0이 아니면 「0 맞추기」를 다시 눌러요.',
+      '3D 실험에서는 컵 B가 내려가기 바로 전에 「한 방울」로 바꿔 넣으면 더 정확해요.',
+    ],
+    safety: [],
+    more: [
+      '3D 실험에서 실 세 가지를 모두 해 보고, 가장 적은 물로 움직이는 실을 찾아봐요.',
+      '집에 주방 저울이 있으면 물 100 mL를 진짜로 재서 화면 실험과 견주어 봐요.',
+      '저울과 빨대가 준비되면 위쪽에서 「실험으로 배우기」로 바꿔 진짜 실험도 해 봐요.',
+    ],
+    journal: ['화면 실험 1의 표(세 번과 평균)', '화면 실험 2의 표와 바꾼 것 하나', '세 번 값이 달랐던 까닭', '화면 실험으로 했다는 것'],
+  },
+})
+const common2 = (k) => { const real = real2(k); return { ...real, screen: screen2(k, real) } }
 
 const common6 = (k) => ({
   n: 6, key: 's6', title: '전문가 선생님 만날 준비', kicker: '공통',

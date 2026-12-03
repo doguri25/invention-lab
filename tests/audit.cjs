@@ -21,7 +21,7 @@ const TEACHER = ['#/teacher', '#/teacher/s/11111111-1111-1111-1111-111111111111/
     const page = await ctx.newPage()
     await page.addInitScript(() => localStorage.setItem('invlab.v1.prefs', JSON.stringify({ size: 1, motion: true, help: { first: 1 } })))
     await page.route('**/rest/v1/rpc/**', (route) => { const fn = route.request().url().split('/').pop(); const body = JSON.parse(route.request().postData() || '{}'); const j = (o) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) })
-      if (fn === 'inv_load') return j({ student: { id: 'x', name: body.p_name, work }, records: seed, feedback: { s1: { stamp: true, comment: '좋아요.' } } })
+      if (fn === 'inv_load') return j({ student: { id: 'x', name: body.p_name, work }, records: work === 'tape' ? { ...seed, s2: { ...seed.s2, way: 'screen' } } : seed, feedback: { s1: { stamp: true, comment: '좋아요.' } } }) // 테이프 학생은 2차시를 화면 실험 판으로 본다
       if (fn === 'inv_t_overview') return j(students)
       return j({ id: 'x', name: body.p_name, work, at: 1, ok: true }) })
     return { ctx, page }
