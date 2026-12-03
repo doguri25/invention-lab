@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../lib/store'
 import { sessionsFor, WORKS } from '../data/content'
-import { Section, RecordTable, Stairs, Think } from '../components/ui'
+import { Section, Stairs, Think } from '../components/ui'
 import { Create } from '../components/extra'
 
 const today = () => {
@@ -66,8 +66,6 @@ function Summary({ work, records }) {
             {any && (
               <div className="stack" style={{ gap: 14 }}>
                 {d.predict && <p><b>예상</b> {d.predict}{d.observe ? ` → ${d.observe}` : ''}</p>}
-                {s.record && <><p className="quiz-q">{s.record.title}</p><RecordTable spec={s.record} data={d} readOnly /></>}
-                {s.record2 && <><p className="quiz-q">{s.record2.title}</p><RecordTable spec={s.record2} data={d} readOnly /></>}
                 {s.calc && <Stairs items={s.calc} data={d} readOnly />}
                 {(s.think || []).map((t) => <Think key={t.id} item={t} data={d} readOnly onChange={() => {}} work={work} />)}
                 {s.create && (s.create.items.some((it) => d[it.id] || d[it.id + '_0'] || (records['k' + s.n] || {})[it.id])) && (

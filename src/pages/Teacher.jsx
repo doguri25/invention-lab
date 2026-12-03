@@ -5,7 +5,7 @@ import { SESSIONS, WORKS, GLOSSARY, sessionsFor } from '../data/content'
 import { TEACH, GUIDE, pick, tagOf, MICROBIT_SHOPS } from '../data/guide'
 import { sessionProgress } from '../lib/progress'
 import { go } from '../lib/router'
-import { RecordTable, Stairs, Think, Callout } from '../components/ui'
+import { Stairs, Think, Callout } from '../components/ui'
 import { Create, Sketch } from '../components/extra'
 import { SectionNav } from '../components/SectionNav'
 import { Icon } from '../components/Icon'
@@ -246,13 +246,6 @@ function Detail({ pin, s, n, onDone }) {
             {prev && d.recallq !== undefined && (() => { const q = prev.quiz[d.recallqi ?? 0]; return q ? <p style={{ marginTop: 6 }}><b>지난 시간 돌아보기</b> {q.q} → <span style={{ fontWeight: 700, color: d.recallq === q.answer ? 'var(--green)' : 'var(--red)' }}>{q.options[d.recallq]}{d.recallq === q.answer ? ' ○' : ` × (정답 ${q.options[q.answer]})`}</span></p> : null })()}
             {d.recap && <p style={{ marginTop: 6 }}><b>가장 기억에 남는 실험</b> {d.recap}</p>}
           </section>
-          {sess.record && (
-            <section className="panel stack">
-              <p className="quiz-q">{sess.record.title}</p>
-              <RecordTable spec={sess.record} data={d} readOnly />
-              {sess.record2 && <><p className="quiz-q">{sess.record2.title}</p><RecordTable spec={sess.record2} data={d} readOnly /></>}
-            </section>
-          )}
           {sess.calc && <section className="panel"><div className="sec-t"><h2>계산</h2><span className="note">괄호 안이 정답</span></div><Stairs items={sess.calc} data={d} readOnly showAnswers /></section>}
           {sess.think && (
             <section className="panel stack" style={{ gap: 18 }}>
@@ -495,7 +488,7 @@ function Plan({ n, sec }) {
             )
           })}
         </div>
-        {n > 1 && <p className="small muted" style={{ marginTop: 10 }}>학생 화면의 「지난 시간 돌아보기」가 지난 차시의 한 줄, 그때 잰 평균, 복습 한 문제를 보여 줍니다. 비어 있으면 지난 차시로 가는 길을 알려 줍니다.</p>}
+        {n > 1 && <p className="small muted" style={{ marginTop: 10 }}>학생 화면의 「지난 시간 돌아보기」가 지난 차시의 한 줄과 복습 한 문제를 보여 줍니다. 비어 있으면 지난 차시로 가는 길을 알려 줍니다.</p>}
       </section>
 
       <section className="panel">

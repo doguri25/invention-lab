@@ -3,12 +3,6 @@ import { sequence } from '../data/blocks.js'
 
 const has = (d, k) => d[k] !== undefined && d[k] !== '' && d[k] !== null && d[k] !== false
 
-function tbl(spec, d) {
-  let need = 0, have = 0
-  spec.rows.forEach((r) => spec.cols.forEach((_, j) => { need++; if (has(d, `${r.id}_${j}`)) have++ }))
-  return [need, have]
-}
-
 export function thinkDone(t, d) {
   if (t.type === 'frame') return has(d, t.id + '_a') && has(d, t.id + '_b')
   if (t.type === 'fair') return ['changed', 'same', 'measured'].every((k) => has(d, `${t.id}_${k}`))
@@ -27,8 +21,6 @@ export function blockCount(token, s, d = {}, sk = {}) {
   switch (token) {
     case 'recall': return [1, has(d, 'recallq') ? 1 : 0]
     case 'predict': return s.lab && s.lab.predict ? [1, has(d, 'predict') ? 1 : 0] : [0, 0]
-    case 'record': return s.record ? tbl(s.record, d) : [0, 0]
-    case 'record2': return s.record2 ? tbl(s.record2, d) : [0, 0]
     case 'calc': { let n = 0, h = 0; (s.calc || []).forEach((c) => c.parts.forEach((p) => { if (typeof p === 'object') { n++; if (has(d, p.b)) h++ } })); return [n, h] }
     case 'lab': return s.lab && s.lab.observeQ ? [1, has(d, 'observe') ? 1 : 0] : [0, 0]
     case 'think': { const it = thinkItems(s); return [it.length, it.filter((t) => thinkDone(t, d)).length] }

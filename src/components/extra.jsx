@@ -326,3 +326,22 @@ export function useNarrow(q = '(max-width: 960px)') {
   }, [q])
   return m
 }
+
+/* 종이(탐구일지)에 적을 표를 한 줄로 알려 준다. 숫자 기록표는 앱에 두지 않는다. */
+export function PaperNote({ spec }) {
+  if (!spec) return null
+  const rows = spec.rows.map((r) => r.label).filter(Boolean)
+  const n = spec.cols.length
+  return (
+    <aside className="paper-note" aria-label="종이에 적을 것">
+      <b>종이에 적어요</b>
+      <p>{rich(spec.title)}{spec.unit ? ` (단위 ${spec.unit})` : ''}</p>
+      <ul>
+        {rows.length > 1 && <li><span>줄</span>{rows.join(', ')}</li>}
+        <li><span>칸</span>{spec.cols.join(', ')}{spec.avg ? ', 평균' : ''}</li>
+      </ul>
+      {spec.avg && <p className="small">평균은 {n}번 잰 값을 모두 더해 {n}으로 나눠요.</p>}
+      {spec.note && <p className="small">{rich(spec.note)}</p>}
+    </aside>
+  )
+}

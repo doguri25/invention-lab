@@ -221,6 +221,15 @@ table.rec { width: 100%; border-collapse: collapse; min-width: 400px; }
 .vl-unit { font: 600 14px var(--body); fill: var(--sub); }
 .vl-lcd { font: 700 24px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; fill: #b7f5c3; }
 .vl-zero { font: 800 15px var(--body); fill: var(--ink2); }
+.vlab-pic.wide { min-width: 380px; max-width: 600px; }
+.vlab-slide { width: 100%; }
+.vlab-slide input { flex: 1 1 200px; min-height: 44px; accent-color: var(--p); }
+.vlab .btn[aria-pressed='true'] { background: var(--p); color: #fff; }
+.paper-note { margin-top: 14px; padding: 12px 16px; border-radius: var(--r-md); border: 1.5px dashed var(--line); background: var(--paper); display: grid; gap: 4px; }
+.paper-note > b { color: var(--pd); }
+.paper-note p { margin: 0; }
+.paper-note ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.paper-note li span { display: inline-block; min-width: 2.2em; margin-right: 8px; color: var(--sub); font-weight: 700; }
 .vlab-ctrl { display: grid; gap: 8px; width: 100%; }
 .vlab-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vlab-group > b { min-width: 3.6em; color: var(--sub); font-size: .9em; }

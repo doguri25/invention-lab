@@ -2,7 +2,8 @@
 // 토막 이름: learn(알아 두기) predict(예상하기) steps/steps2(실험) record/record2(기록) calc(계산)
 //           lab(3D 실험실) why(왜 그럴까요?) think(생각해요) think:<id>(그 질문만 따로) create(창의 활동) more(더 해 보기)
 //           6차시: recap script tries judge questions bring
-//           2차시 화면 실험 판: vscale(화면 저울)
+//           화면 실험 판: v1 v2(화면에서 하는 실험. widget = scale 저울 / band 고무줄 길이 / circ 둘레)
+// 숫자 기록표는 종이(탐구일지)에 적는다. paper·paper2는 종이에 적을 표의 모양만 알려 준다.
 
 export const CARDS = [
   ['더하기', '무엇을 더하면 더 좋아질까?'],
@@ -73,7 +74,7 @@ const real2 = (k) => ({
   bridge: '1차시에 계획서에서 90 g, 180° 같은 숫자를 찾았어요. 오늘은 그런 숫자를 직접 재는 방법을 배워요.',
   next: k === 'rain' ? '다음 시간에는 비 0.25 mm가 물 몇 g인지 계산하고 직접 만들어 봐요.' : '다음 시간에는 테이프를 어느 쪽으로 벗기면 쉬운지 물컵으로 재요.',
   tools: [['scale', '저울'], ['mcup', '계량컵'], ['cup', '종이컵'], ['straw', '빨대'], ['chopsticks', '나무젓가락'], ['thread', '실'], ['dropper', '스포이트']],
-  order: ['learn', 'steps', 'record', 'predict', 'steps2', 'record2', 'lab', 'why', 'think', 'create', 'more'],
+  order: ['learn', 'steps', 'predict', 'steps2', 'lab', 'why', 'think', 'create', 'more'],
   steps: {
     title: '실험 1. 물 100 mL의 무게',
     items: [
@@ -96,8 +97,8 @@ const real2 = (k) => ({
     guide: ['실 종류를 고르고 「물 1 g」이나 「한 방울」을 눌러 컵 B에 물을 넣어요.', '컵 B가 내려가면 그때의 물 무게가 위쪽에 기록돼요.', '실을 바꿔 가며 어느 실이 가장 적은 물로 움직이는지 봐요.'],
     predict: { q: '두 컵 무게가 같을 때 컵 B에 물을 1 g 넣으면?', options: ['바로 내려가요', '그대로 있어요'], answer: '그대로 있어요' },
   },
-  record: { title: '실험 1. 물 100 mL의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'w100', label: '물 100 mL' }] },
-  record2: { title: '실험 2. 움직이기 시작할 때 넣은 물', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'base', label: '처음 장치' }, { id: 'changed', label: '하나 바꾼 장치' }] },
+  paper: { title: '실험 1. 물 100 mL의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'w100', label: '물 100 mL' }] },
+  paper2: { title: '실험 2. 움직이기 시작할 때 넣은 물', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'base', label: '처음 장치' }, { id: 'changed', label: '하나 바꾼 장치' }] },
   think: [
     { id: 'fair', type: 'fair', q: '실험 2는 공정한 실험이었나요?', sample: { changed: '실의 종류', same: '컵, 빨대, 젓가락', measured: '넣은 물의 무게' } },
     { id: 'diff', type: 'text', q: '세 번 잰 값이 왜 조금씩 달랐을까요?', sample: '멈추는 순간이 잴 때마다 조금씩 달라서요.' },
@@ -121,36 +122,39 @@ const real2 = (k) => ({
   self: ['저울 0을 맞출 수 있어요', '세 번 재서 평균을 냈어요', '하나만 바꿔서 실험했어요'],
 })
 
-// 2차시를 실험 도구 없이 배우는 판(화면 실험). 진짜 실험 판과 같은 차시(s2)에 저장하되,
-// 기록표 칸 이름을 달리해(v…) 화면에서 얻은 값이 진짜로 잰 값과 섞이지 않게 한다.
-const screen2 = (k, real) => ({
-  ...real,
-  way: 'screen',
+// ── 화면으로 배우기: 실험 도구 없이 화면 속 실험으로 배우는 판. 진짜 실험 판과 같은 차시에 저장된다.
+const toScreen = (real, o) => ({
+  ...real, way: 'screen',
+  steps: undefined, steps2: undefined, hand: undefined, paper: undefined, paper2: undefined,
+  tools: [['journal', '탐구일지'], ['pencil', '연필']],
+  ...o,
+})
+const P3 = ['1번', '2번', '3번']
+
+const screen2 = (k, real) => toScreen(real, {
   bubble: '저울이 없어도 괜찮아. 화면 속 저울과 도르래로 재는 법을 먼저 익혀 보자!',
   mission: '저울 영점을 맞추고, 하나만 바꿔서 세 번 재는 법을 화면 실험으로 익혀요.',
-  tools: [['journal', '탐구일지'], ['pencil', '연필']],
-  order: ['learn', 'vscale', 'record', 'predict', 'lab', 'record2', 'why', 'think', 'create', 'more'],
-  steps: undefined, steps2: undefined,
-  vscale: {
-    title: '화면 실험 1. 물 100 mL의 무게',
+  order: ['learn', 'v1', 'predict', 'lab', 'why', 'think', 'create', 'more'],
+  v1: {
+    title: '화면 실험 1. 물 100 mL의 무게', widget: 'scale',
     items: [
       ['scale0', '저울이 0인지 봐요', '아래 화면 저울에 아무것도 없을 때 0.0 g인지 확인해요.'],
       ['tare', '빈 컵을 올리고 0 맞추기', '「빈 컵 올리기」를 누르면 컵 무게가 나와요. 「0 맞추기」를 누르면 **컵 무게는 빠지고 물 무게만 나와요**.'],
-      ['pour', '물 100 mL를 붓고 읽어요', '계량컵에 물을 받아 **큰 눈금에서 100에 맞춘 뒤** 종이컵에 부어요. 저울 숫자를 기록표에 옮기고 세 번 되풀이해요.'],
+      ['pour', '물 100 mL를 붓고 읽어요', '계량컵에 물을 받아 **큰 눈금에서 100에 맞춘 뒤** 종이컵에 부어요. 저울 숫자를 종이에 적고 세 번 되풀이해요.'],
     ],
+    paper: { title: '화면 실험 1. 물 100 mL의 무게', unit: 'g', cols: P3, avg: true, rows: [{ label: '물 100 mL' }] },
   },
   lab: {
     sim: 'pulley', title: '빨대 도르래 줄다리기', heading: '화면 실험 2. 빨대 도르래 줄다리기',
     observeQ: '실을 바꾸니 컵 B가 움직이기 시작하는 물이 어떻게 달라졌나요?',
     guide: [
       '「면실」을 고르고, 컵 B가 내려갈 때까지 「물 1 g」과 「한 방울」을 눌러요.',
-      '컵 B가 내려가면 그때의 물 무게가 위쪽에 기록돼요. 「새로 하기」를 눌러 세 번 하고, 기록표의 「처음 실」 줄에 적어요.',
-      '**실 하나만 바꿔** 다시 세 번 하고, 「바꾼 실」 줄에 적어요.',
+      '컵 B가 내려가면 그때의 물 무게가 위쪽에 나와요. 종이에 적고 「새로 하기」를 눌러 세 번 해요.',
+      '**실 하나만 바꿔** 다시 세 번 하고 종이에 적어요.',
     ],
     predict: real.lab.predict,
+    paper: { title: '화면 실험 2. 움직이기 시작할 때 넣은 물', unit: 'g', cols: P3, avg: true, rows: [{ label: '처음 실' }, { label: '바꾼 실' }] },
   },
-  record: { title: '화면 실험 1. 물 100 mL의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'vw100', label: '물 100 mL' }] },
-  record2: { title: '화면 실험 2. 움직이기 시작할 때 넣은 물', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'vbase', label: '처음 실' }, { id: 'vchanged', label: '바꾼 실' }] },
   think: [
     { id: 'fair', type: 'fair', q: '화면 실험 2는 공정한 실험이었나요?', sample: { changed: '실의 종류', same: '컵, 빨대, 젓가락', measured: '넣은 물의 무게' } },
     { id: 'diff', type: 'text', q: '세 번 잰 값이 왜 조금씩 달랐을까요?', sample: '계량컵에 물방울이 남기도 하고, 멈추는 순간이 잴 때마다 조금씩 달라서요.' },
@@ -221,16 +225,15 @@ const rain3 = {
   mission: '강수량 mm의 뜻을 알고, 받이판에 모이는 물을 계산하고 직접 만들어 봐요.',
   bridge: '2차시에 물 1 mL가 1 g이고, 힘을 물 무게로 잴 수 있다는 걸 알았어요. 오늘은 비가 오면 받이판에 물이 몇 g 모이는지 알아봐요.',
   next: '다음 시간에는 자석 걸쇠의 힘을 재고, 왜 꼭 90 g에서 닫히는지 알아봐요.',
-  recall: [{ from: 's2', id: 'w100', label: '물 100 mL의 무게(평균)', unit: 'g' }, { from: 's2', id: 'base', label: '줄다리기에서 마찰을 이긴 물(평균)', unit: 'g' }],
   tools: [['scale', '저울'], ['tray', '쟁반'], ['spray', '분무기'], ['towel', '수건']],
-  order: ['learn', 'predict', 'calc', 'steps', 'record', 'lab', 'why', 'think', 'create', 'more'],
+  order: ['learn', 'predict', 'calc', 'steps', 'lab', 'why', 'think', 'create', 'more'],
   steps: {
     title: '쟁반에 0.25 mm 비 만들기',
     fig: ['/figs/rain_tray.svg', '쟁반 실험 장치. 저울 위에 가로·세로 30 cm 쟁반을 올리고, 0을 맞춘 뒤 분무기로 고루 뿌려요.'],
     items: [
       ['tray0', '쟁반을 올리고 0을 맞춰요', '저울 한가운데에 쟁반을 올리고 0 버튼을 눌러요. 저울을 지퍼백에 넣어 두면 젖지 않아요.'],
       ['spray', '고루 뿌리며 횟수를 세요', '쟁반 전체에 고루 뿌려요. **한 번 뿌릴 때마다 수를 세고**, 열 번마다 저울을 봐요.'],
-      ['tray225', '22.5 g이 되면 멈춰요', '계산으로 구한 22.5 g이 되면 멈추고 뿌린 횟수를 기록표에 적어요. 쟁반을 닦고 세 번 되풀이해요.'],
+      ['tray225', '22.5 g이 되면 멈춰요', '계산으로 구한 22.5 g이 되면 멈추고 뿌린 횟수를 종이 기록표에 적어요. 쟁반을 닦고 세 번 되풀이해요.'],
     ],
   },
   lab: {
@@ -247,7 +250,7 @@ const rain3 = {
     { id: 'c5', parts: ['진짜 받이판(60 × 60 cm)은 넓이가 4배:', { b: 'real', ans: 90 }, 'g'] },
     { id: 'c6', parts: ['소나기(1시간 30 mm): 30 ÷ 0.25 =', { b: 'k', ans: 120 }, '→ 3,600초 ÷ 120 =', { b: 'sec', ans: 30 }, '초'] },
   ],
-  record: { title: '쟁반 실험: 22.5 g까지 뿌린 횟수', unit: '번', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'spray', label: '뿌린 횟수' }] },
+  paper: { title: '쟁반 실험: 22.5 g까지 뿌린 횟수', unit: '번', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'spray', label: '뿌린 횟수' }] },
   think: [
     { id: 'x4', type: 'pick', q: '받이판의 가로와 세로를 모두 두 배로 하면 모이는 물은?', options: ['2배', '4배', '8배'], answer: '4배', why: '넓이가 4배가 되니까 물도 4배예요.' },
     { id: 'little', type: 'pick', q: '0.25 mm 비는 많은 비일까요, 적은 비일까요?', options: ['많은 비', '적은 비'], answer: '적은 비', why: '쟁반이 살짝 젖을 정도예요. 소나기라면 30초면 와요.' },
@@ -275,9 +278,8 @@ const rain4 = {
   mission: '자석이 붙잡는 힘을 물 무게로 재고, 덮개가 닫히는 물과 열리는 물을 계산해요.',
   bridge: '3차시에 비 0.25 mm면 받이판에 90 g(모형은 22.5 g)이 모인다는 걸 알았어요. 오늘은 덮개가 왜 꼭 90 g에서 닫히는지 알아봐요.',
   next: '다음 시간에는 닫힌 덮개가 언제 다시 열리는지, 물구멍 실험으로 알아봐요.',
-  recall: [{ from: 's3', id: 'spray', label: '22.5 g까지 뿌린 횟수(평균)', unit: '번' }, { from: 's2', id: 'base', label: '2차시 줄다리기 마찰(평균)', unit: 'g' }],
   tools: [['magnet', '자석'], ['washer', '와셔'], ['thread', '실'], ['cup', '종이컵'], ['paper', '복사지'], ['dropper', '스포이트'], ['scale', '저울']],
-  order: ['learn', 'predict', 'steps', 'record', 'why', 'calc', 'lab', 'think', 'create', 'more'],
+  order: ['learn', 'predict', 'steps', 'why', 'calc', 'lab', 'think', 'create', 'more'],
   steps: {
     title: '자석이 붙잡는 힘 재기',
     fig: ['/figs/rain_magnet.svg', '자석 실험 장치. 책상 아래에 자석을 붙이고, 철 와셔에 실로 컵을 달아요. 자석과 와셔 사이에 종이를 끼워 힘을 바꿔요.'],
@@ -293,7 +295,7 @@ const rain4 = {
     guide: ['「물 1 g」이나 「한 방울」을 눌러 와셔가 툭 떨어지는 무게를 찾아요.', '「끼운 종이」를 0장에서 5장까지 바꿔 다시 해 봐요.', '모형 자석 목표(열림 쪽 7.5 g)에 가까운 종이 장수를 찾아요.'],
     predict: { q: '자석과 와셔 사이에 종이를 많이 끼울수록 자석이 붙잡는 힘은?', options: ['세져요', '약해져요', '그대로예요'], answer: '약해져요' },
   },
-  record: { title: '와셔가 떨어질 때 컵과 물의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true,
+  paper: { title: '와셔가 떨어질 때 컵과 물의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true,
     rows: [{ id: 'p0', label: '종이 0장' }, { id: 'p1', label: '종이 1장' }, { id: 'p2', label: '종이 2장' }, { id: 'p3', label: '종이 3장' }] },
   calcNote: '위 「왜 그럴까요?」의 줄다리기 그림을 보면서 계산해요.',
   calc: [
@@ -305,7 +307,7 @@ const rain4 = {
     { id: 'c6', parts: ['그때 다시 열리는 물: 40 − 10 − 10 =', { b: 'o20', ans: 20 }, 'g'] },
   ],
   think: [
-    { id: 'near', type: 'text', q: '모형의 열림 쪽 자석은 7.5 g이어야 해요. 내 기록표에서 7.5 g에 가장 가까운 것은 종이 몇 장일 때인가요?', sample: '내 결과에 따라 달라요. 예: 종이 3장일 때 8 g으로 가장 가까웠어요.' },
+    { id: 'near', type: 'text', q: '모형의 열림 쪽 자석은 7.5 g이어야 해요. 내 종이 기록표에서 7.5 g에 가장 가까운 것은 종이 몇 장일 때인가요?', sample: '내 결과에 따라 달라요. 예: 종이 3장일 때 8 g으로 가장 가까웠어요.' },
     { id: 'same', type: 'text', q: '닫히는 물과 다시 열리는 물이 똑같다면 어떻게 될까요?', hint: '비가 오락가락하는 날을 떠올려 봐요.', sample: '비가 조금씩 오면 열렸다 닫혔다 덜컹거려요.' },
   ],
   create: {
@@ -330,18 +332,17 @@ const rain5 = {
   mission: '구멍 크기가 다른 세 병에서 물이 빠지는 시간을 재고 그래프로 그려요.',
   bridge: '4차시에 덮개가 물 90 g에 닫히고 10 g 아래에서 열린다는 걸 계산했어요. 오늘은 닫힌 뒤 물이 빠져 다시 열릴 때까지 걸리는 시간을 알아봐요.',
   next: '다음 시간에는 지금까지 한 실험을 모아 1분 설명을 준비해요.',
-  recall: [{ from: 's4', id: 'p0', label: '종이 0장일 때 자석 힘(평균)', unit: 'g' }, { from: 's4', id: 'p3', label: '종이 3장일 때 자석 힘(평균)', unit: 'g' }],
   tools: [['bottle', '페트병 3개'], ['lead', '샤프심'], ['toothpick', '이쑤시개'], ['phone', '휴대폰'], ['stopwatch', '스톱워치'], ['basin', '대야'], ['thread', '면실']],
-  order: ['learn', 'predict', 'steps', 'record', 'lab', 'why', 'record2', 'think', 'create', 'more'],
+  order: ['learn', 'predict', 'steps', 'lab', 'why', 'think', 'create', 'more'],
   steps: {
     title: '세 병 물 빼기',
     fig: ['/figs/rain_holes.svg', '세 병 실험 장치. 구멍 크기가 다른 병 세 개를 대야 위에 나란히 놓고, 스톱워치와 함께 한 화면에 찍어요.'],
     items: [
       ['/figs/rain_wick.svg', '면실 심지를 먼저 설치해요', '물 컵을 책 위에, 빈 컵을 아래에 놓고 젖은 면실을 걸쳐 둬요. **아래 컵 무게를 미리 재서 적어 두고**, 끝날 때 다시 재요.'],
-      ['/icons/lead.svg', '구멍 크기를 확인해요', '샤프심(0.5, 0.7, 0.9 mm)이나 이쑤시개가 들어가는지 보고, 기록표 첫 줄에 적어요.'],
+      ['/icons/lead.svg', '구멍 크기를 확인해요', '샤프심(0.5, 0.7, 0.9 mm)이나 이쑤시개가 들어가는지 보고, 종이 기록표 첫 줄에 적어요.'],
       ['fill300', '구멍을 막고 300까지 채워요', '세 병의 구멍을 손가락으로 막고 300 mL 눈금까지 물을 채워요. **뚜껑은 꼭 열어 둬요**.'],
       ['film', '찍으면서 셋이 함께 손을 떼요', '스톱워치와 세 병이 한 화면에 나오게 찍기 시작하고, "하나, 둘, 셋"에 **동시에 손가락을 떼요**.'],
-      ['pause', '영상을 멈춰 가며 시간을 적어요', '물이 250, 200, 150, 100 mL 눈금을 지날 때마다 **영상을 멈추고 스톱워치 시간을 적어요**.'],
+      ['pause', '영상을 멈춰 가며 시간을 적어요', '물이 250, 200, 150, 100 mL 눈금을 지날 때마다 **영상을 멈추고 스톱워치 시간을 적어요**. 적은 값으로 모눈종이에 꺾은선그래프를 그려요.'],
     ],
   },
   lab: {
@@ -349,10 +350,9 @@ const rain5 = {
     guide: ['병 A·B·C의 구멍 크기를 고르고 「셋이 함께 손 떼기」를 눌러요.', '오른쪽 위 그래프가 직선인지 곡선인지 봐요. 「눈금 지난 시각」을 누르면 표로도 볼 수 있어요.', '기다리기 지루하면 5배나 20배로 빨리 봐요.'],
     predict: { q: '병 속의 물이 줄어들수록 구멍으로 빠지는 빠르기는?', options: ['빨라져요', '느려져요', '똑같아요'], answer: '느려져요' },
   },
-  record: { title: '남은 물이 이 눈금에 올 때의 시간', unit: '초', cols: ['병 A', '병 B', '병 C'], avg: false,
+  paper: { title: '남은 물이 이 눈금에 올 때의 시간', unit: '초', cols: ['병 A', '병 B', '병 C'], avg: false,
     rows: [{ id: 'hole', label: '구멍에 들어간 것', text: true }, { id: 't250', label: '250 mL' }, { id: 't200', label: '200 mL' }, { id: 't150', label: '150 mL' }, { id: 't100', label: '100 mL' }] },
-  graph: 'drain',
-  record2: { title: '면실 심지가 옮긴 물', unit: 'g', cols: ['처음', '끝난 뒤'], avg: false, rows: [{ id: 'wickw', label: '아래 컵 무게' }], note: '10분으로는 저울에 안 나타날 만큼 적을 수 있어요. 그러면 내일 아침에 다시 재요.' },
+  paper2: { title: '면실 심지가 옮긴 물', unit: 'g', cols: ['처음', '끝난 뒤'], avg: false, rows: [{ id: 'wickw', label: '아래 컵 무게' }], note: '10분으로는 저울에 안 나타날 만큼 적을 수 있어요. 그러면 내일 아침에 다시 재요.' },
   think: [
     { id: 'shape', type: 'pick', q: '내 그래프는 어떤 모양인가요?', options: ['곧은 직선', '점점 눕는 곡선'], answer: '점점 눕는 곡선', why: '물이 줄수록 늦게 빠져서 곡선이 돼요.' },
     { id: 'big', type: 'pick', q: '구멍이 너무 크면 덮개는?', options: ['너무 일찍 열려요', '너무 늦게 열려요'], answer: '너무 일찍 열려요', why: '비가 다 그치기도 전에 물이 빠져 버려요.' },
@@ -381,9 +381,8 @@ const tape3 = {
   mission: '꺾는 각도에 따라 벗기는 힘이 어떻게 달라지는지 재고, 뒤로 꺾는 까닭을 말해요.',
   bridge: '2차시에 컵에 물을 넣어 힘을 재는 법을 익혔어요. 오늘은 그 방법으로 테이프를 벗기는 힘을 재요.',
   next: '다음 시간에는 테이프 끝을 들어 올리는 쐐기(빗면)와, 테이프를 감는 바퀴 둘레를 알아봐요.',
-  recall: [{ from: 's2', id: 'w100', label: '물 100 mL의 무게(평균)', unit: 'g' }, { from: 's2', id: 'base', label: '줄다리기에서 마찰을 이긴 물(평균)', unit: 'g' }],
   tools: [['cardboard', '골판지 조각'], ['protractor', '각도기'], ['cup', '종이컵'], ['clip', '클립'], ['thread', '실'], ['dropper', '스포이트'], ['scale', '저울']],
-  order: ['learn', 'predict', 'think:hand', 'steps', 'record', 'calc', 'lab', 'why', 'think', 'create', 'more'],
+  order: ['learn', 'predict', 'hand', 'steps', 'calc', 'lab', 'why', 'think', 'create', 'more'],
   steps: {
     title: '물컵으로 벗기는 힘 재기',
     fig: ['/figs/tape_rig.svg', '물컵 장치. (가) 180°는 테이프 끝을 뒤로 접어 실을 책상 끝으로 넘겨요. (나) 90°는 자에 빨대 도르래를 달아 실이 테이프 바로 위로 올라가게 해요.'],
@@ -398,15 +397,18 @@ const tape3 = {
     guide: ['각도(45°·90°·180°)를 고르고 「물 5 g」, 「물 1 g」으로 컵에 물을 넣어요.', '테이프가 벗겨지는 순간의 무게가 아래에 기록돼요.', '오른쪽 위 곡선에서 파란 점이 지금 각도예요. 각도가 커질수록 곡선이 어떻게 되는지 봐요.'],
     predict: { q: '테이프를 어느 각도로 꺾어 당길 때 가장 작은 힘으로 벗겨질까요?', options: ['45°', '90°', '180°'], answer: '180°' },
   },
-  record: { title: '벗겨지는 순간 컵과 물의 무게(테이프 폭 1 cm)', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'a180', label: '180°' }, { id: 'a90', label: '90°' }] },
-  calcNote: '기록표의 평균 두 개로 계산해요.',
+  paper: { title: '벗겨지는 순간 컵과 물의 무게(테이프 폭 1 cm)', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'a180', label: '180°' }, { id: 'a90', label: '90°' }] },
+  calcNote: '종이 기록표의 평균 두 개로 계산해요.',
   calc: [
     { id: 'c1', parts: ['180° 평균 ÷ 90° 평균 = 약', { b: 'ratio', ans: 0.5, tol: 0.3, free: true }, '배'] },
     { id: 'c2', parts: ['진짜 박스테이프(폭 4.8 cm)는 폭 1 cm일 때의 약', { b: 'w', ans: 4.8 }, '배'] },
   ],
+  hand: {
+    title: '손으로 먼저 벗겨 보기', fig: ['/figs/tape_angles.svg', '꺾는 각도 세 가지. 낮게 45°, 수직으로 90°, 뒤로 완전히 접어 180°.'],
+    q: '도구 없이 손으로 세 방향으로 벗겨 봐요. 벗길 때마다 **끊겼는지, 종이가 뜯겼는지, 힘이 얼마나 들었는지**를 종이에 표시해요.',
+    paper: { title: '손으로 벗겨 보기', cols: ['끊겼나요?(○, ×)', '종이가 뜯겼나요?(○, ×)', '힘(1~5)'], rows: [{ label: '낮게 45°' }, { label: '직각 90°' }, { label: '뒤로 180° 빠르게' }, { label: '뒤로 180° 천천히' }] },
+  },
   think: [
-    { id: 'hand', type: 'table', title: '손으로 먼저 벗겨 보기', fig: ['/figs/tape_angles.svg', '꺾는 각도 세 가지. 낮게 45°, 수직으로 90°, 뒤로 완전히 접어 180°.'], q: '세 방향으로 벗기면서 표에 표시해요.', cols: ['끊겼나요?', '종이가 뜯겼나요?', '힘(1~5)'],
-      rows: ['낮게 45°', '직각 90°', '뒤로 180° 빠르게', '뒤로 180° 천천히'] },
     { id: 'why', type: 'text', q: '발명품은 왜 롤러로 테이프를 뒤로 크게 꺾을까요? 내 실험 결과를 넣어 써 봐요.', sample: '180°로 꺾으면 90°보다 절반쯤의 힘으로 벗겨지고 종이도 덜 뜯겨서요.' },
     { id: 'gap', type: 'text', q: '내 비율이 0.5배와 달랐다면 까닭이 무엇일까요?', hint: '같았다면 "같았어요"라고 적어요.', sample: '테이프가 조금 늘어났고, 겉종이가 같이 뜯긴 적이 있어서요.' },
   ],
@@ -432,9 +434,8 @@ const tape4 = {
   mission: '빗면 기울기와 힘의 관계를 알고, 바퀴가 구른 거리와 감개가 감는 길이를 비교해요.',
   bridge: '3차시에 뒤로 꺾으면 작은 힘으로 벗겨진다는 걸 알았어요. 오늘은 테이프 끝을 처음 들어 올리는 쐐기와, 벗긴 테이프를 감는 바퀴를 알아봐요.',
   next: '다음 시간에는 테이프를 너무 세게 당기지 않게 해 주는 고무줄을 실험해요.',
-  recall: [{ from: 's3', id: 'a180', label: '180°로 벗길 때(평균)', unit: 'g' }, { from: 's3', id: 'a90', label: '90°로 벗길 때(평균)', unit: 'g' }],
   tools: [['books', '책'], ['board', '판자'], ['pencilcase', '필통'], ['band', '고무줄'], ['ruler', '자'], ['thread', '실'], ['cap', '병뚜껑'], ['roll', '휴지심']],
-  order: ['learn', 'predict', 'steps', 'record', 'steps2', 'record2', 'why', 'calc', 'lab', 'think', 'create', 'more'],
+  order: ['learn', 'predict', 'steps', 'steps2', 'why', 'calc', 'lab', 'think', 'create', 'more'],
   steps: {
     title: '실험 1. 빗면에서 끌기',
     fig: ['/figs/tape_ramp.svg', '빗면 장치. 책을 10 cm 높이로 쌓고 판자(20·30·40 cm)를 걸쳐요. 필통에 고무줄을 걸어 판자 위로 끌어요.'],
@@ -458,9 +459,9 @@ const tape4 = {
     guide: ['「빗면」 탭에서 판자 길이(20·30·40 cm)를 바꾸고 「끌기」 막대를 밀어 봐요. 드는 힘과 끌고 갈 거리를 봐요.', '「바퀴 둘레」 탭에서 「굴리기」 막대를 밀면 바퀴가 한 바퀴 굴러요.', '「감는 길이 ÷ 민 거리」가 몇 배인지 보고, 바퀴 반지름을 바꾸면 어떻게 되는지 봐요.'],
     predict: { q: '같은 높이까지 올릴 때, 빗면이 길수록(완만할수록) 드는 힘은?', options: ['커져요', '작아져요'], answer: '작아져요' },
   },
-  record: { title: '실험 1. 고무줄이 늘어난 길이', unit: 'cm', cols: ['1번', '2번'], avg: true,
+  paper: { title: '실험 1. 고무줄이 늘어난 길이', unit: 'cm', cols: ['1번', '2번'], avg: true,
     rows: [{ id: 'L20', label: '판자 20 cm(약 30°)' }, { id: 'L30', label: '판자 30 cm(약 20°)' }, { id: 'L40', label: '판자 40 cm(약 15°)' }] },
-  record2: { title: '실험 2. 둘레 재기', unit: 'cm', cols: ['실로 잰 둘레', '한 바퀴 굴린 거리'], avg: false, rows: [{ id: 'cap', label: '병뚜껑(바퀴)' }, { id: 'roll', label: '휴지심(감개)' }] },
+  paper2: { title: '실험 2. 둘레 재기', unit: 'cm', cols: ['실로 잰 둘레', '한 바퀴 굴린 거리'], avg: false, rows: [{ id: 'cap', label: '병뚜껑(바퀴)' }, { id: 'roll', label: '휴지심(감개)' }] },
   calcNote: '먼저 내가 잰 값으로, 그다음 계획서 값으로 계산해요.',
   calc: [
     { id: 'c0', parts: ['내가 잰 값: 휴지심 둘레 × 2 =', { b: 'my2', free: true }, 'cm, 병뚜껑이 한 바퀴 굴러간 거리 =', { b: 'my1', free: true }, 'cm'] },
@@ -495,9 +496,8 @@ const tape5 = {
   mission: '고무줄 개수에 따라 미끄러지는 힘이 어떻게 달라지는지 재고, 알맞은 힘을 정해요.',
   bridge: '4차시에 감개가 굵어질수록 테이프를 더 세게 당긴다는 걸 알았어요. 오늘은 그 힘을 알맞게 조절해 주는 고무줄을 알아봐요.',
   next: '다음 시간에는 지금까지 한 실험을 모아 1분 설명을 준비해요.',
-  recall: [{ from: 's3', id: 'a180', label: '3차시 180°로 벗길 때(평균, 폭 1 cm)', unit: 'g', mul: 4.8, mulLabel: '진짜 박스테이프(폭 4.8 cm)는 약' }],
   tools: [['pencil', '둥근 연필'], ['roll', '휴지심'], ['band', '고무줄'], ['thread', '실'], ['cup', '종이컵'], ['dropper', '스포이트'], ['scale', '저울']],
-  order: ['learn', 'predict', 'steps', 'record', 'calc', 'lab', 'why', 'think', 'create', 'more'],
+  order: ['learn', 'predict', 'steps', 'calc', 'lab', 'why', 'think', 'create', 'more'],
   steps: {
     title: '미끄러지는 고무줄 실험',
     fig: ['/figs/tape_clutch.svg', '고무줄 장치. 둥근 연필에 고무줄을 감고 휴지심을 끼워요. 휴지심에 실을 감아 컵을 달고, 연필을 양손으로 꽉 잡아요.'],
@@ -512,11 +512,10 @@ const tape5 = {
     guide: ['고무줄 개수(1~6개)를 고르고 「물 10 g」, 「물 2 g」으로 컵에 물을 넣어요.', '휴지심이 도는 순간의 무게가 위쪽에 기록돼요.', '아래 막대 세 개를 비교해요. 파란 막대가 초록(테이프)과 빨강(종이) 사이에 오면 알맞은 힘이에요.'],
     predict: { q: '연필에 고무줄을 더 많이 감으면, 휴지심이 미끄러져 도는 데 필요한 무게는?', options: ['늘어요', '줄어요'], answer: '늘어요' },
   },
-  record: { title: '휴지심이 돌기 시작할 때 컵과 물의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'b1', label: '고무줄 1개' }, { id: 'b2', label: '고무줄 2개' }, { id: 'b3', label: '고무줄 3개' }] },
-  graph: 'bands',
-  calcNote: '맨 위 「지난 시간 돌아보기」에 3차시 평균이 나와 있어요.',
+  paper: { title: '휴지심이 돌기 시작할 때 컵과 물의 무게', unit: 'g', cols: ['1번', '2번', '3번'], avg: true, rows: [{ id: 'b1', label: '고무줄 1개' }, { id: 'b2', label: '고무줄 2개' }, { id: 'b3', label: '고무줄 3개' }] },
+  calcNote: '3차시 종이 기록표에서 180° 평균을 찾아 와요.',
   calc: [
-    { id: 'c1', hint: '3차시 기록표의 180° 평균에 4.8을 곱해요. 「지난 시간 돌아보기」에 계산한 값이 나와 있어요.', parts: ['3차시 180° 평균', { b: 'p180', free: true }, 'g × 4.8 = 진짜 테이프를 벗기는 힘 약', { b: 'real', free: true }, 'g'] },
+    { id: 'c1', hint: '3차시 종이 기록표의 180° 평균에 4.8을 곱해요.', parts: ['3차시 180° 평균', { b: 'p180', free: true }, 'g × 4.8 = 진짜 테이프를 벗기는 힘 약', { b: 'real', free: true }, 'g'] },
   ],
   think: [
     { id: 'small', type: 'pick', q: '미끄러지는 힘이 테이프 벗기는 힘보다 작으면?', options: ['테이프가 안 벗겨져요', '종이까지 뜯겨요'], answer: '테이프가 안 벗겨져요', why: '고무줄만 헛돌고 테이프는 그대로예요.' },
@@ -540,7 +539,163 @@ const tape5 = {
   self: ['고무줄 개수를 바꿔 쟀어요', '막대그래프로 비교했어요', '알맞은 힘을 설명해요'],
 }
 
+// ── 3~5차시 화면 실험 판
+const MORE_REAL = '도구가 준비되면 위쪽에서 「실험으로 배우기」로 바꿔 진짜 실험도 해 봐요.'
+const J_SCREEN = '화면 실험으로 했다는 것'
+const swap = (list, id, o) => list.map((t) => (t.id === id ? { ...t, ...o } : t))
+
+const rain3s = toScreen(rain3, {
+  bubble: '분무기와 쟁반이 없어도 괜찮아. 화면에서 0.25 mm 비를 만들어 보자!',
+  order: ['learn', 'predict', 'calc', 'lab', 'why', 'think', 'create', 'more'],
+  calcNote: '화면 실험에서 몇 g까지 뿌려야 하는지 먼저 계산으로 알아내요.',
+  lab: {
+    ...rain3.lab, heading: '화면 실험. 쟁반에 0.25 mm 비 만들기',
+    observeQ: '22.5 g이 될 때까지 몇 번쯤 뿌렸나요? 그때 쟁반은 얼마나 젖어 보였나요?',
+    guide: [
+      '「칙! 한 번 뿌리기」를 눌러 저울이 22.5 g이 될 때까지 뿌려요. **한 번 뿌릴 때마다 수를 세요**.',
+      '22.5 g이 되면 뿌린 횟수를 종이에 적고, 「쟁반 닦기」를 눌러 세 번 되풀이해요.',
+      '저울(g)과 강수량(mm)이 함께 바뀌는 것을 봐요. 22.5 g이면 0.25 mm예요.',
+    ],
+    paper: { title: '화면 실험. 22.5 g까지 뿌린 횟수', unit: '번', cols: P3, avg: true, rows: [{ label: '뿌린 횟수' }] },
+  },
+  think: swap(rain3.think, 'feel', { q: '화면에서 0.25 mm 비를 만들어 보니 어땠나요? 덮개가 이 정도 비에 닫히면 어떤 점이 좋을까요?' }),
+  self: ['계산 계단을 다 올랐어요', '화면에서 세 번 실험했어요', '0.25 mm가 얼마나 적은지 알아요'],
+  over: {
+    tips: ['뿌릴 때마다 물이 조금씩 다르게 나와요. 그래서 세 번 하면 횟수가 조금씩 달라요.', '22.5 g을 넘겼으면 「쟁반 닦기」를 누르고 다시 해요.'],
+    safety: [],
+    more: ['「다섯 번」 버튼으로 뿌려 보고, 한 번씩 뿌릴 때와 무엇이 다른지 봐요.', '집에서 분무기로 쟁반에 물을 뿌려 보고, 얼마나 젖어야 0.25 mm쯤일지 어림해 봐요.', MORE_REAL],
+    journal: ['계산 계단 여섯 줄', '화면 실험의 표(뿌린 횟수 세 번과 평균)', '예상과 달랐던 점', J_SCREEN],
+  },
+})
+
+const rain4s = toScreen(rain4, {
+  bubble: '자석과 와셔가 없어도 괜찮아. 화면에서 자석이 붙잡는 힘을 재 보자!',
+  order: ['learn', 'predict', 'lab', 'why', 'calc', 'think', 'create', 'more'],
+  lab: {
+    ...rain4.lab, heading: '화면 실험. 자석이 붙잡는 힘',
+    observeQ: '종이를 한 장씩 더 끼울 때마다 와셔가 떨어지는 무게는 어떻게 달라졌나요?',
+    guide: [
+      '「끼운 종이」 0장에서 「물 1 g」과 「한 방울」을 눌러 와셔가 툭 떨어지는 무게를 찾아요.',
+      '떨어진 무게를 종이에 적고 「다시 붙이기」를 눌러 세 번 해요.',
+      '**종이 장수만 바꿔** 1장, 2장, 3장에서도 세 번씩 해요. 모형 자석 목표(7.5 g)에 가까운 장수를 찾아요.',
+    ],
+    paper: { title: '화면 실험. 와셔가 떨어질 때 컵과 물의 무게', unit: 'g', cols: P3, avg: true, rows: [{ label: '종이 0장' }, { label: '종이 1장' }, { label: '종이 2장' }, { label: '종이 3장' }] },
+  },
+  self: ['화면에서 자석 힘을 물 무게로 쟀어요', '모형 숫자를 계산했어요', '딸깍의 뜻을 말할 수 있어요'],
+  over: {
+    tips: ['와셔가 떨어지기 바로 전에는 「한 방울」로 바꿔 넣으면 더 정확해요.', '종이 장수를 바꾸면 물이 처음으로 돌아가요. 장수마다 세 번씩 해요.'],
+    safety: [],
+    more: ['종이 4장, 5장도 해 보고, 종이가 늘 때 힘이 줄어드는 모양을 그래프로 그려 봐요.', '집에 자석이 있으면 종이를 끼워 가며 클립이 몇 개까지 붙는지 세어 봐요.', MORE_REAL],
+    journal: ['화면 실험의 표(종이 장수별 세 번과 평균)', '줄다리기 계산 그림', '딸깍을 내 말로 설명한 한 줄', J_SCREEN],
+  },
+})
+
+const rain5s = toScreen(rain5, {
+  bubble: '페트병이 없어도 괜찮아. 화면에서 구멍 크기가 다른 세 병의 물을 빼 보자!',
+  mission: '구멍 크기가 다른 세 병에서 물이 빠지는 시간을 화면에서 재고 그래프로 그려요.',
+  order: ['learn', 'predict', 'lab', 'why', 'think', 'create', 'more'],
+  lab: {
+    ...rain5.lab, heading: '화면 실험. 세 병 물 빼기',
+    observeQ: '물이 줄어들수록 빠지는 빠르기는 어떻게 달라졌나요? 그래프는 어떤 모양이었나요?',
+    guide: [
+      '병 A·B·C의 구멍 크기를 서로 다르게 고르고 「셋이 함께 손 떼기」를 눌러요. 5배나 20배로 빨리 봐도 돼요.',
+      '「눈금 지난 시각」을 눌러 250, 200, 150, 100 mL를 지난 시각을 종이에 옮겨 적어요.',
+      '적은 값으로 모눈종이에 꺾은선그래프를 그리고, 화면의 그래프와 모양을 견주어 봐요.',
+    ],
+    paper: { title: '화면 실험. 남은 물이 이 눈금에 올 때의 시각', unit: '초', cols: ['병 A', '병 B', '병 C'], rows: [{ label: '고른 구멍 크기' }, { label: '250 mL' }, { label: '200 mL' }, { label: '150 mL' }, { label: '100 mL' }] },
+  },
+  self: ['화면에서 세 병의 물을 함께 뺐어요', '그래프를 확인했어요', '구멍과 시간의 관계를 말해요'],
+  over: {
+    tips: ['세 병의 구멍 크기를 모두 다르게 골라야 견줄 수 있어요.', '빨리 보기로 끝까지 본 다음 「눈금 지난 시각」 표에서 값을 옮겨 적어요.'],
+    safety: [],
+    more: ['구멍 크기를 두 배로 바꾸면 100 mL까지 걸리는 시간이 몇 분의 일이 되는지 찾아봐요.', '집에서 어른과 함께 페트병에 작은 구멍을 내고, 물이 줄수록 물줄기가 약해지는지 살펴봐요.', MORE_REAL],
+    journal: ['화면 실험의 표(눈금마다 시각)', '세 병 그래프', '내 작품 숫자와 연결한 한 줄', J_SCREEN],
+  },
+})
+
+const tape3s = toScreen(tape3, {
+  bubble: '테이프와 저울이 없어도 괜찮아. 화면에서 각도를 바꿔 가며 벗겨 보자!',
+  mission: '꺾는 각도에 따라 벗기는 힘이 어떻게 달라지는지 화면에서 재고, 뒤로 꺾는 까닭을 말해요.',
+  order: ['learn', 'predict', 'lab', 'calc', 'why', 'think', 'create', 'more'],
+  lab: {
+    ...tape3.lab, heading: '화면 실험. 각도별로 벗기기',
+    observeQ: '각도를 바꾸니 테이프가 벗겨지는 무게는 어떻게 달라졌나요?',
+    guide: [
+      '「180°」를 고르고 「물 5 g」, 「물 1 g」으로 테이프가 벗겨질 때까지 컵에 물을 넣어요.',
+      '벗겨진 순간의 무게를 종이에 적고 「새 테이프」를 눌러 세 번 해요.',
+      '**각도만 바꿔** 「90°」에서도 세 번 해요. 「45°」도 해 보고, 오른쪽 위 곡선에서 파란 점이 어디에 있는지 봐요.',
+    ],
+    paper: { title: '화면 실험. 벗겨지는 순간 컵과 물의 무게', unit: 'g', cols: P3, avg: true, rows: [{ label: '180°' }, { label: '90°' }] },
+  },
+  think: swap(swap(tape3.think, 'why', { q: '발명품은 왜 롤러로 테이프를 뒤로 크게 꺾을까요? 화면 실험 결과를 넣어 써 봐요.' }), 'gap', { sample: '벗겨지는 무게가 할 때마다 조금씩 달라서 평균이 딱 절반은 아니었어요.' }),
+  self: ['세 각도로 벗겨 봤어요', '화면에서 물 무게로 힘을 쟀어요', '꺾는 까닭을 말할 수 있어요'],
+  over: {
+    tips: ['벗겨지기 바로 전에는 「물 1 g」으로 바꿔 넣으면 더 정확해요.', '각도를 바꾸면 새 테이프로 바뀌어요. 각도마다 세 번씩 해요.'],
+    safety: [],
+    more: ['45°에서도 세 번 재서 90°의 몇 배인지 계산해 봐요.', '집에서 붙였던 테이프를 낮게, 수직으로, 뒤로 꺾어 떼어 보고 느낌을 견주어 봐요.', MORE_REAL],
+    journal: ['화면 실험의 표(각도별 세 번과 평균)와 비율', '각도에 따라 달라지는 곡선 그림', '예상과 달랐던 점', J_SCREEN],
+  },
+})
+
+const tape4s = toScreen(tape4, {
+  bubble: '판자와 자가 없어도 괜찮아. 화면 속 자로 길이를 재 보자!',
+  order: ['learn', 'predict', 'v1', 'v2', 'why', 'calc', 'lab', 'think', 'create', 'more'],
+  v1: {
+    title: '화면 실험 1. 빗면에서 끌 때 고무줄 길이', widget: 'band',
+    items: [
+      ['band_len', '고무줄 원래 길이를 읽어요', '「원래 길이」를 누르고, 고무줄 끝이 자의 어느 눈금에 닿는지 읽어요. **작은 눈금 한 칸은 0.1 cm예요**.'],
+      ['ramp', '판자를 골라 끌어요', '「판자 20 cm」를 누르면 필통을 빗면 위로 끌 때의 고무줄이 나와요. 길이를 읽어 종이에 적어요.'],
+      ['band_measure', '늘어난 길이를 구해요', '**늘어난 길이 = 당길 때 길이 − 원래 길이**. 「다시 끌기」로 한 번 더 재고, 판자를 30 cm, 40 cm로 바꿔요.'],
+    ],
+    paper: { title: '화면 실험 1. 고무줄이 늘어난 길이', unit: 'cm', cols: ['1번', '2번'], avg: true, rows: [{ label: '판자 20 cm(약 30°)' }, { label: '판자 30 cm(약 20°)' }, { label: '판자 40 cm(약 15°)' }] },
+  },
+  v2: {
+    title: '화면 실험 2. 바퀴 둘레 재기', widget: 'circ',
+    items: [
+      ['string_cap', '실로 감아 둘레를 재요', '「병뚜껑」과 「실로 감아 펴기」를 고르면 한 바퀴 감았던 실이 자 위에 펴져요. 실 끝의 눈금을 읽어요.'],
+      ['roll_cap', '한 바퀴 굴려 거리를 재요', '「한 바퀴 굴리기」를 고르고 막대를 밀어요. 점이 **다시 바닥에 닿은 곳**의 눈금을 읽어요.'],
+      ['roll2', '휴지심 두 바퀴는 둘레 × 2', '「휴지심」으로 바꿔 둘레를 재고 2를 곱해요. 바퀴가 한 바퀴 돌 때 감개는 두 바퀴 돌아요.'],
+    ],
+    paper: { title: '화면 실험 2. 둘레 재기', unit: 'cm', cols: ['실로 잰 둘레', '한 바퀴 굴린 거리'], rows: [{ label: '병뚜껑(바퀴)' }, { label: '휴지심(감개)' }] },
+  },
+  lab: {
+    ...tape4.lab, heading: '화면 실험 3. 빗면과 바퀴',
+    observeQ: '판자가 길어질수록 드는 힘과 끌고 갈 거리는 어떻게 달라졌나요?',
+  },
+  self: ['화면 자로 고무줄 길이를 쟀어요', '둘레를 실로 쟀어요', '1.2배의 뜻을 말해요'],
+  over: {
+    tips: ['자의 큰 눈금은 1 cm, 작은 눈금 한 칸은 0.1 cm예요. 9와 10 사이 셋째 칸이면 9.3 cm예요.', '읽기 어려우면 「값 확인」을 눌러 내가 읽은 값과 견주어 봐요.', '굴릴 때는 막대를 끝까지 밀어 점이 다시 바닥에 닿게 해요.'],
+    safety: [],
+    more: ['둘레를 지름으로 나누면 얼마가 나오는지 계산해 봐요. 병뚜껑과 휴지심에서 같은지 봐요.', '집에서 컵이나 병뚜껑에 실을 감아 둘레를 재 봐요.', MORE_REAL],
+    journal: ['화면 실험 1의 표(늘어난 길이)', '화면 실험 2의 표(둘레)', '1.2배를 내 말로 설명한 한 줄', J_SCREEN],
+  },
+})
+
+const tape5s = toScreen(tape5, {
+  bubble: '연필과 휴지심이 없어도 괜찮아. 화면에서 미끄러지는 고무줄을 실험해 보자!',
+  mission: '고무줄 개수에 따라 미끄러지는 힘이 어떻게 달라지는지 화면에서 재고, 알맞은 힘을 정해요.',
+  order: ['learn', 'predict', 'lab', 'calc', 'why', 'think', 'create', 'more'],
+  lab: {
+    ...tape5.lab, heading: '화면 실험. 미끄러지는 고무줄',
+    observeQ: '고무줄 개수를 늘리니 휴지심이 돌기 시작하는 무게는 어떻게 달라졌나요?',
+    guide: [
+      '고무줄 「1개」에서 「물 10 g」, 「물 2 g」으로 휴지심이 스르륵 돌 때까지 컵에 물을 넣어요.',
+      '돌기 시작한 무게를 종이에 적고 「다시」를 눌러 세 번 해요. **고무줄 개수만 바꿔** 2개, 3개에서도 세 번씩 해요.',
+      '아래 막대 세 개를 비교해요. 파란 막대가 초록(테이프)과 빨강(종이) 사이에 오면 알맞은 힘이에요.',
+    ],
+    paper: { title: '화면 실험. 휴지심이 돌기 시작할 때 컵과 물의 무게', unit: 'g', cols: P3, avg: true, rows: [{ label: '고무줄 1개' }, { label: '고무줄 2개' }, { label: '고무줄 3개' }] },
+  },
+  self: ['화면에서 고무줄 개수를 바꿔 쟀어요', '막대그래프로 비교했어요', '알맞은 힘을 설명해요'],
+  over: {
+    tips: ['돌기 바로 전에는 「물 2 g」으로 바꿔 넣으면 더 정확해요.', '종이에 적은 평균으로 막대그래프를 그려 봐요. 가로는 고무줄 개수, 세로는 무게예요.'],
+    safety: [],
+    more: ['고무줄 4~6개도 해 보고, 종이가 뜯기는 힘(빨강)을 넘는 개수를 찾아봐요.', '집에서 연필에 고무줄을 감고 휴지심을 끼워, 감을수록 잘 안 도는지 손으로 느껴 봐요.', MORE_REAL],
+    journal: ['화면 실험의 표(고무줄 개수별 세 번과 평균)와 막대그래프', '3차시 결과와 비교한 표', '알맞은 고무줄 개수와 까닭', J_SCREEN],
+  },
+})
+const both = (real, screen) => ({ ...real, screen })
+
 export const RAW = {
-  rain: [common1('rain'), common2('rain'), rain3, rain4, rain5, common6('rain')],
-  tape: [common1('tape'), common2('tape'), tape3, tape4, tape5, common6('tape')],
+  rain: [common1('rain'), common2('rain'), both(rain3, rain3s), both(rain4, rain4s), both(rain5, rain5s), common6('rain')],
+  tape: [common1('tape'), common2('tape'), both(tape3, tape3s), both(tape4, tape4s), both(tape5, tape5s), common6('tape')],
 }

@@ -59,52 +59,6 @@ export function SaveBadge() {
   return <span className={'save ' + sync} title={msg || label} role="status" aria-live="polite"><i /><span className="save-t">{label}</span></span>
 }
 
-const avg = (vals) => {
-  const n = vals.map((v) => parseFloat(v)).filter((v) => Number.isFinite(v))
-  return n.length ? n.reduce((a, b) => a + b, 0) / n.length : NaN
-}
-
-export function RecordTable({ spec, data = {}, onChange, readOnly, answers }) {
-  const cols = spec.cols
-  return (
-    <div className="rec-wrap">
-      <table className="rec">
-        <caption className="sr">{spec.title}</caption>
-        <thead>
-          <tr>
-            <th scope="col" style={{ textAlign: 'left' }}>{spec.unit ? `단위: ${spec.unit}` : ''}</th>
-            {cols.map((c) => <th scope="col" key={c}>{c}</th>)}
-            {spec.avg && <th scope="col">평균</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {spec.rows.map((r) => {
-            const vals = cols.map((_, j) => data[`${r.id}_${j}`] ?? '')
-            const a = avg(vals)
-            return (
-              <tr key={r.id}>
-                <td className="h" scope="row">{r.label}</td>
-                {cols.map((c, j) => (
-                  <td key={c}>
-                    {readOnly ? <span>{vals[j] === '' ? '·' : vals[j]}</span> : (
-                      <input className="num" inputMode={r.text ? 'text' : 'decimal'} aria-label={`${r.label} ${c}`}
-                        value={vals[j]} onChange={(e) => onChange(`${r.id}_${j}`, e.target.value)} placeholder={answers ? '' : ''} />
-                    )}
-                  </td>
-                ))}
-                {spec.avg && <td className="avg" aria-label={`${r.label} 평균`}>{Number.isFinite(a) ? fmt(a, 1) : ''}</td>}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      {spec.note && !readOnly && <p className="small muted rec-note">{spec.note}</p>}
-    </div>
-  )
-}
-
-export const avgOf = (data = {}, id, n = 3) => avg(Array.from({ length: n }, (_, j) => data[`${id}_${j}`]))
-
 const near = (v, ans, tol) => {
   const x = parseFloat(String(v).replace(',', ''))
   if (!Number.isFinite(x)) return null
@@ -229,38 +183,6 @@ export function Think({ item, data = {}, onChange, readOnly, work }) {
               <input className="field" value={data[item.id + '_' + k] || ''} readOnly={readOnly} onChange={(e) => onChange(item.id + '_' + k, e.target.value)} />
             </label>
           ))}
-        </div>
-      </div>
-    )
-  }
-  if (item.type === 'table') {
-    const opts = { 0: ['○', '×'], 1: ['○', '×'], 2: ['1', '2', '3', '4', '5'] }
-    return (
-      <div>
-        {item.fig && !readOnly && <Fig fig={item.fig} />}
-        <p className="quiz-q">{item.q}</p>
-        <div className="rec-wrap">
-          <table className="rec">
-            <thead><tr><th style={{ textAlign: 'left' }}>벗긴 방법</th>{item.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-            <tbody>
-              {item.rows.map((r, i) => (
-                <tr key={r}>
-                  <td className="h">{r}</td>
-                  {item.cols.map((c, j) => (
-                    <td key={c}>
-                      <div className="picks" style={{ justifyContent: 'center', gap: 6 }}>
-                        {opts[j].map((o) => {
-                          const k = `${item.id}_${i}_${j}`
-                          return <button key={o} type="button" className="pick" style={{ minHeight: 44, padding: '0 12px' }} aria-pressed={data[k] === o} aria-label={`${r} ${c} ${o}`}
-                            disabled={readOnly} onClick={() => onChange(k, o)}>{o}</button>
-                        })}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
     )

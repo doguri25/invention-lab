@@ -49,7 +49,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   // 작품 고르기와 차시 고르기가 메뉴에 붙어 다니는지
   await page.evaluate(() => window.scrollTo(0, 3000)); await page.waitForTimeout(300)
   await page.locator('.snav .tabs button:has-text("테이프 감개")').click(); await page.waitForTimeout(300)
-  ok(await page.locator('.snav .tabs button[aria-pressed="true"]').innerText() === '테이프 감개' && await page.evaluate(() => window.scrollY > 1000), '아래에서도 작품을 바꿀 수 있고 자리가 유지됨')
+  ok(await page.locator('.snav .tabs[aria-label="작품 고르기"] button[aria-pressed="true"]').innerText() === '테이프 감개' && await page.evaluate(() => window.scrollY > 1000), '아래에서도 작품을 바꿀 수 있고 자리가 유지됨')
   await page.selectOption('.snav-pick select', '5'); await page.waitForTimeout(600)
   ok(await page.evaluate(() => location.hash) === '#/teacher/plan/5' && await page.locator('h1').innerText().then((t) => t.includes('물구멍')), '메뉴에서 차시를 바꿀 수 있음')
   // 주소로 바로 들어오기

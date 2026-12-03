@@ -13,7 +13,7 @@ export class ErrorBoundary extends Component {
       return (
         <div className="oops in-lab" role="alert">
           <b>3D 화면이 멈췄어요.</b>
-          <p className="small muted">아래 단추로 다시 열어 보세요. 계속 안 되면 선생님께 알려 주세요. 실험 순서와 기록표는 그대로 쓸 수 있어요.</p>
+          <p className="small muted">아래 단추로 다시 열어 보세요. 계속 안 되면 선생님께 알려 주세요. 실험 순서와 적는 칸은 그대로 쓸 수 있어요.</p>
           <button type="button" className="btn small" onClick={() => this.setState({ err: null })}>다시 열어 보기</button>
         </div>
       )

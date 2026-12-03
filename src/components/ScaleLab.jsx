@@ -13,18 +13,16 @@ const yOf = (ml) => BY0 - (Math.min(ml, 126) / 120) * BH
 const ZX = 130, ZW = 66, ZY0 = 226, ZH = 150
 const zy = (ml) => ZY0 - ((ml - 90) / 20) * ZH
 
-export function ScaleLab({ data = {}, onFill, rowId = 'vw100', cols = 3 }) {
+export function ScaleLab() {
   const [cup, setCup] = useState(false) // 종이컵이 저울 위에 있는지
   const [zero, setZero] = useState(0) // 0을 맞춘 무게
   const [ml, setMl] = useState(0) // 계량컵 속 물
   const [inCup, setInCup] = useState(0) // 종이컵 속 물(g)
   const [wet, setWet] = useState(0) // 컵을 비운 뒤 남은 물방울(g)
-  const [got, setGot] = useState(null) // 바르게 재서 읽은 값
   const [msg, setMsg] = useState(['', '아무것도 없을 때 저울이 0.0 g인지 보고, 빈 컵을 올려요.'])
 
   const gross = cup ? CUP + wet + inCup : 0
   const shown = gross - zero
-  const next = Array.from({ length: cols }, (_, j) => j).find((j) => (data[`${rowId}_${j}`] ?? '') === '')
   const say = (tone, text) => setMsg([tone, text])
 
   const putCup = () => { setCup(true); say('', `컵 무게 ${f1(CUP)} g이 나왔어요. 「0 맞추기」를 눌러 컵 무게를 빼요.`) }
@@ -32,7 +30,7 @@ export function ScaleLab({ data = {}, onFill, rowId = 'vw100', cols = 3 }) {
     setZero(gross)
     say(cup ? 'ok' : '', cup ? '0.0 g이 됐어요. 이제 컵에 더한 물의 무게만 나와요.' : '저울이 0.0 g이에요. 빈 컵을 올려요.')
   }
-  const fill = (n) => { setMl((v) => Math.max(0, Math.min(126, v + n))); setGot(null) }
+  const fill = (n) => setMl((v) => Math.max(0, Math.min(126, v + n)))
   const pour = () => {
     if (!cup) return say('no', '먼저 빈 컵을 저울에 올려요.')
     if (ml <= 0) return say('no', '계량컵에 물을 먼저 받아요.')
@@ -41,20 +39,18 @@ export function ScaleLab({ data = {}, onFill, rowId = 'vw100', cols = 3 }) {
     const tared = Math.abs(zero - (CUP + wet)) < 0.05
     const reading = r1(CUP + wet + inCup + g - zero)
     setInCup(inCup + g); setMl(0)
-    if (!tared) { setGot(null); return say('no', `${f1(reading)} g이 나왔어요. 0을 맞추지 않아서 컵 무게나 남은 물방울까지 함께 쟀어요. 컵을 비우고 「0 맞추기」부터 다시 해요.`) }
-    if (inCup > 0.05) { setGot(null); return say('no', '컵에 물이 남아 있는데 또 부었어요. 컵을 비우고 다시 해요.') }
-    if (ml < 97 || ml > 103) { setGot(null); return say('no', `${f1(reading)} g이 나왔어요. 계량컵 물이 100 눈금과 달랐어요. 컵을 비우고 큰 눈금을 보며 다시 맞춰요.`) }
-    setGot(reading)
-    say('ok', `저울 숫자는 ${f1(reading)} g이에요. 기록표에 옮기고, 컵을 비워 세 번 재요.`)
+    if (!tared) { return say('no', `${f1(reading)} g이 나왔어요. 0을 맞추지 않아서 컵 무게나 남은 물방울까지 함께 쟀어요. 컵을 비우고 「0 맞추기」부터 다시 해요.`) }
+    if (inCup > 0.05) { return say('no', '컵에 물이 남아 있는데 또 부었어요. 컵을 비우고 다시 해요.') }
+    if (ml < 97 || ml > 103) { return say('no', `${f1(reading)} g이 나왔어요. 계량컵 물이 100 눈금과 달랐어요. 컵을 비우고 큰 눈금을 보며 다시 맞춰요.`) }
+    say('ok', `바르게 쟀어요. 저울 숫자를 읽어 종이에 적고, 컵을 비워 세 번 재요.`)
   }
   const empty = () => {
     if (!cup) return
     const w = inCup > 0 ? r1(0.1 + Math.random() * 0.3) : wet
-    setInCup(0); setWet(w); setGot(null)
+    setInCup(0); setWet(w)
     say('', inCup > 0 ? '컵을 비웠어요. 물방울이 남아서 0.0 g이 아닐 수 있어요. 「0 맞추기」를 다시 눌러요.' : '컵이 비어 있어요.')
   }
-  const reset = () => { setCup(false); setZero(0); setMl(0); setInCup(0); setWet(0); setGot(null); say('', '처음으로 돌아왔어요. 저울이 0.0 g인지 보고, 빈 컵을 올려요.') }
-  const move = () => { if (got === null || next === undefined) return; onFill(`${rowId}_${next}`, f1(got)); setGot(null); say('ok', `기록표 ${next + 1}번 칸에 적었어요.${next + 1 < cols ? ' 컵을 비우고 한 번 더 재요.' : ' 세 번을 다 쟀어요. 평균을 확인해요.'}`) }
+  const reset = () => { setCup(false); setZero(0); setMl(0); setInCup(0); setWet(0); say('', '처음으로 돌아왔어요. 저울이 0.0 g인지 보고, 빈 컵을 올려요.') }
 
   const wy = yOf(ml)
   const cupWater = Math.min(1, inCup / 110)
@@ -124,11 +120,6 @@ export function ScaleLab({ data = {}, onFill, rowId = 'vw100', cols = 3 }) {
         </div>
       </div>
       <p className={'vlab-msg ' + msg[0]} role="status">{msg[1]}</p>
-      {got !== null && (
-        <button type="button" className="btn" onClick={move} disabled={next === undefined}>
-          {next === undefined ? '기록표가 다 찼어요' : `${f1(got)} g을 기록표 ${next + 1}번 칸에 옮기기`}
-        </button>
-      )}
       <p className="small muted">화면 저울의 값은 예시예요. 진짜 저울로 재면 조금 다르게 나올 수 있어요.</p>
     </div>
   )

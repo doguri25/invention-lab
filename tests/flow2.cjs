@@ -50,7 +50,7 @@ const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
   // ── 2. 지난 시간 돌아보기
   const recall = await page.locator('#b-recall').innerText()
   ok(recall.includes('세 번 재서 평균을 내요'), '지난 차시에 쓴 한 줄이 보임')
-  ok(recall.includes('100') && recall.includes('4'), '지난 차시에 잰 평균이 보임(100 g, 4 g)')
+  ok(await page.locator('#b-recall .recall-num').count() === 0, '지난 차시 평균은 나오지 않음(숫자는 종이에 적음)')
   ok(recall.includes('빈 컵을 올리고 0 버튼을 누르면'), '지난 차시 퀴즈에서 틀린 문제가 복습 문제로 나옴')
   await page.locator('#b-recall .recall-q .pick >> nth=1').click(); await page.waitForTimeout(200)
   ok(await page.locator('#b-recall .fb.ok').count() === 1, '돌아보기 문제를 맞히면 풀이가 나옴')
@@ -72,10 +72,10 @@ const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
   ok(await page.locator('.lab-shell.is-full').count() === 0, 'Esc로 작게')
 
   // ── 5. 하던 곳 기억
-  await page.evaluate(() => document.getElementById('b-record').scrollIntoView())
+  await page.evaluate(() => document.getElementById('b-steps').scrollIntoView())
   await page.waitForTimeout(700)
   const last = await page.evaluate(() => JSON.parse(localStorage.getItem('invlab.v1.last.김하늘')))
-  ok(last && last.n === 3 && ['record', 'steps', 'lab'].includes(last.sec), '보고 있던 구역을 기억함(' + (last && last.sec) + ')')
+  ok(last && last.n === 3 && ['calc', 'steps', 'lab'].includes(last.sec), '보고 있던 구역을 기억함(' + (last && last.sec) + ')')
   await page.goto(BASE + '#/'); await page.waitForSelector('.go')
   const href = await page.locator('.go').getAttribute('href')
   ok(href === `#/s/3/${last.sec}`, '첫 화면 「이어서 하기」가 그 구역으로 감: ' + href)
@@ -88,24 +88,24 @@ const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 
   // ── 6. 인터넷이 끊긴 채 적고, 새로 고쳐도 남아 있다가, 연결되면 올라가는지
   A.down = true
-  await page.fill('#b-record input.num >> nth=0', '23')
+  await page.fill('#b-lab textarea', '스무 번쯤 뿌렸어요')
   await page.waitForTimeout(1300)
   ok(await page.locator('.save.offline').count() === 1 && await page.locator('.banner').count() === 1, '끊기면 「이 기기에 저장됨」과 알림 띠가 뜸')
-  await page.reload(); await page.waitForSelector('#b-record')
-  ok(await page.locator('#b-record input.num >> nth=0').inputValue() === '23', '새로 고쳐도 적은 값이 남아 있음')
-  ok(!(A.records.s3 && A.records.s3.spray_0 === '23'), '아직 서버에는 없음')
+  await page.reload(); await page.waitForSelector('#b-lab textarea')
+  ok(await page.locator('#b-lab textarea').inputValue() === '스무 번쯤 뿌렸어요', '새로 고쳐도 적은 글이 남아 있음')
+  ok(!(A.records.s3 && A.records.s3.observe === '스무 번쯤 뿌렸어요'), '아직 서버에는 없음')
   A.down = false
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await page.waitForTimeout(1200)
-  ok(A.records.s3 && A.records.s3.spray_0 === '23' && A.records.s3.area === '900', '다시 연결되면 저절로 올라감')
+  ok(A.records.s3 && A.records.s3.observe === '스무 번쯤 뿌렸어요' && A.records.s3.area === '900', '다시 연결되면 저절로 올라감')
   ok(await page.locator('.banner').count() === 0 && await page.locator('.save.saved').count() === 1, '알림 띠가 사라지고 「저장됨」')
 
   // ── 7. 선생님이 비밀번호를 바꾼 경우
   A.pin = '7777'
-  await page.fill('#b-record input.num >> nth=1', '19'); await page.waitForTimeout(1400)
+  await page.fill('#b-think textarea >> nth=0', '아주 적었어요'); await page.waitForTimeout(1400)
   ok(await page.locator('.banner.warn input[type=password]').count() === 1, '비밀번호가 바뀌면 새 숫자를 넣으라는 안내가 뜸')
   await page.fill('.banner.warn input[type=password]', '7777'); await page.click('.banner.warn button[type=submit]'); await page.waitForTimeout(1500)
-  ok(A.records.s3.spray_1 === '19' && await page.locator('.banner').count() === 0, '새 숫자를 넣으면 그동안 적은 값이 올라감')
+  ok(Object.values(A.records.s3).includes('아주 적었어요') && await page.locator('.banner').count() === 0, '새 숫자를 넣으면 그동안 적은 글이 올라감')
 
   // ── 8. 그림판
   await page.goto(BASE + '#/s/1'); await page.waitForSelector('#b-create .sketch-pad')

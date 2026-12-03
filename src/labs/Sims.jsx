@@ -32,6 +32,7 @@ function Log({ title, rows, unit }) {
 }
 
 /* ---------------- 2차시: 빨대 도르래 줄다리기 ---------------- */
+const wobble = (a) => 1 + (Math.random() - 0.5) * 2 * a // 다시 할 때마다 값이 조금씩 달라지게
 const THREADS = [['면실', 6], ['털실', 12], ['낚싯줄', 3]]
 
 function PulleyScene({ moved, wB, cheer, work }) {
@@ -207,12 +208,13 @@ export function PeelSim() {
   const [w, setW] = useState(0)
   const [peeled, setPeeled] = useState(0)
   const [log, setLog] = useState([])
-  const need = peelForce(deg, F90)
+  const [jit, setJit] = useState(() => wobble(0.04))
+  const need = peelForce(deg, F90) * jit
   const cup = 5 + w
   useEffect(() => {
     if (cup >= need && peeled === 0) { setPeeled(1); setLog((l) => [...l, [deg + '°', cup]]) }
   }, [cup, need]) // eslint-disable-line
-  const reset = (d = deg) => { setDeg(d); setW(0); setPeeled(0) }
+  const reset = (d = deg) => { setDeg(d); setW(0); setPeeled(0); setJit(wobble(0.04)) }
   const curve = useMemo(() => [{ name: '힘', color: SERIES[1], pts: Array.from({ length: 31 }, (_, i) => { const d = 40 + i * 4.67; return [d, Math.min(160, peelForce(d, F90))] }) }], [])
   return (
     <>
@@ -280,11 +282,12 @@ export function MagnetSim() {
   const [sheets, setSheets] = useState(0)
   const [w, setW] = useState(0)
   const [log, setLog] = useState([])
-  const F = magnetForce(sheets, 48, 0.22)
+  const [jit, setJit] = useState(() => wobble(0.05))
+  const F = magnetForce(sheets, 48, 0.22) * jit
   const cup = 5 + w
   const fell = cup > F
   useEffect(() => { if (fell) setLog((l) => [...l, [`종이 ${sheets}장`, cup]]) }, [fell]) // eslint-disable-line
-  const again = (n = sheets) => { setSheets(n); setW(0) }
+  const again = (n = sheets) => { setSheets(n); setW(0); setJit(wobble(0.05)) }
   return (
     <>
       <Stage camera={[1.2, 1.6, 4.2]} target={[0, 1.1, 0]} label="자석이 붙잡는 힘 재기">
@@ -601,7 +604,8 @@ export function ClutchSim() {
   const [bands, setBands] = useState(2)
   const [w, setW] = useState(0)
   const [log, setLog] = useState([])
-  const T = bands * PER_BAND
+  const [jit, setJit] = useState(() => wobble(0.04))
+  const T = bands * PER_BAND * jit
   const cup = 5 + w
   const slip = cup > T
   useEffect(() => { if (slip) setLog((l) => [...l, [`고무줄 ${bands}개`, cup]]) }, [slip]) // eslint-disable-line
@@ -631,11 +635,11 @@ export function ClutchSim() {
         <div className="glass"><div className="ctrl">
           <label>고무줄</label>
           <div className="tabs" role="group" aria-label="고무줄 개수">
-            {[1, 2, 3, 4, 5, 6].map((n) => <button key={n} aria-pressed={bands === n} onClick={() => { setBands(n); setW(0) }}>{n}개</button>)}
+            {[1, 2, 3, 4, 5, 6].map((n) => <button key={n} aria-pressed={bands === n} onClick={() => { setBands(n); setW(0); setJit(wobble(0.04)) }}>{n}개</button>)}
           </div>
           <button className="btn small" disabled={slip} onClick={() => setW(w + 10)}>물 10 g</button>
           <button className="btn tone small" disabled={slip} onClick={() => setW(w + 2)}>물 2 g</button>
-          <button className="btn ghost small" onClick={() => setW(0)}>다시</button>
+          <button className="btn ghost small" onClick={() => { setW(0); setJit(wobble(0.04)) }}>다시</button>
         </div></div>
       </div>
     </>

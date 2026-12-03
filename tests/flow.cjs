@@ -32,14 +32,12 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   ok(calls.some((c) => c[0] === 'inv_join' && c[1].p_pin === '1234'), '가입 호출에 이름과 숫자가 실림')
 
   await page.goto(BASE + '#/s/2')
-  await page.waitForSelector('table.rec')
+  await page.waitForSelector('#b-steps .paper-note')
   { const b = page.locator('.lab-help .btn'); if (await b.count()) await b.first().click() }
-  const cells = page.locator('table.rec input.num')
-  await cells.nth(0).fill('100'); await cells.nth(1).fill('99'); await cells.nth(2).fill('101')
+  ok(await page.locator('table.rec').count() === 0 && (await page.locator('#b-steps .paper-note').innerText()).includes('종이에 적어요'), '숫자 기록표는 없고 종이에 적을 것을 알려 줌')
+  await page.fill('#b-think textarea >> nth=0', '멈추는 순간이 달라서요')
   await page.waitForTimeout(1500)
-  ok(records.s2 && Object.values(records.s2).includes('99'), '기록표 값이 서버로 저장됨')
-  const avgTxt = await page.locator('td.avg').first().innerText()
-  ok(avgTxt.trim() === '100', '평균 자동 계산 = ' + avgTxt.trim())
+  ok(records.s2 && Object.values(records.s2).includes('멈추는 순간이 달라서요'), '적은 글이 서버로 저장됨')
   ok((await page.locator('.save.saved').count()) === 1, '저장됨 표시')
 
   // 계산 계단 빈칸
