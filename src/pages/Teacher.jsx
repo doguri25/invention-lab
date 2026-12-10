@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { api } from '../lib/api'
 import { SESSIONS, WORKS, GLOSSARY, sessionsFor } from '../data/content'
-import { TEACH, GUIDE, pick, tagOf, MICROBIT_SHOPS } from '../data/guide'
+import { TEACH, GUIDE, pick, tagOf } from '../data/guide'
 import { sessionProgress } from '../lib/progress'
 import { go } from '../lib/router'
 import { Stairs, Think, Callout } from '../components/ui'
@@ -701,21 +701,18 @@ function Guide({ sec }) {
           <p className="lead">{R(G.microbit.intro)}</p>
           <h3 className="h3">쓰는 곳</h3>
           <ul>{G.microbit.uses.map((g) => <li key={g}>{R(g)}</li>)}</ul>
-          <h3 className="h3">살 것</h3>
+          <h3 className="h3">부품</h3>
           <div className="tbl-wrap"><table className="plan-table">
-            <thead><tr><th>품목</th><th>수량</th><th>가격</th><th>비고</th></tr></thead>
-            <tbody>{G.microbit.buy.map((r) => <tr key={r[0]}><td>{r[0]}</td><td className="nw">{r[1]}</td><td>{R(r[2])}</td><td>{R(r[3])}</td></tr>)}</tbody>
+            <thead><tr><th style={{ width: 90 }}>구분</th><th>품목</th><th>비고</th></tr></thead>
+            <tbody>{G.microbit.parts.map((r) => <tr key={r[0]}><td className="nw"><b>{r[0]}</b></td><td>{R(r[1])}</td><td>{R(r[2])}</td></tr>)}</tbody>
           </table></div>
+          <p className="small muted" style={{ marginTop: 8 }}>{R(G.microbit.partsNote)}</p>
           <h3 className="h3">배우는 순서</h3>
           <div className="tbl-wrap"><table className="plan-table">
             <thead><tr><th style={{ width: 90 }}>회</th><th>배울 것</th></tr></thead>
             <tbody>{G.microbit.steps.map((r) => <tr key={r[0]}><td className="nw"><b>{r[0]}</b></td><td>{R(r[1])}</td></tr>)}</tbody>
           </table></div>
-          <b className="sub-t" style={{ marginTop: 14 }}>국내에서 사는 곳(마이크로비트 V2.21 Go)</b>
-          <ul className="shop-list">
-            {MICROBIT_SHOPS.map(([name, url, memo]) => <li key={url}><a href={url} target="_blank" rel="noreferrer">{name}</a><span>{memo}</span></li>)}
-          </ul>
-          <p className="small muted" style={{ marginTop: 8 }}>{G.microbit.note}</p>
+          <p className="small muted" style={{ marginTop: 8 }}>{R(G.microbit.note)}</p>
         </section>
 
         <section className="panel">

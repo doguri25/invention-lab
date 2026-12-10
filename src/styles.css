@@ -792,13 +792,6 @@ b.em { color: var(--pd); padding: 0 2px; border-radius: 3px; background: linear-
 b.em b.nv { color: inherit; }
 .bubble b.nv, .bubble b.kw, .bubble b.em { font-weight: 400; }
 @media print { b.em { background: none; text-decoration: underline; } }
-.shop-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
-.panel .shop-list { padding-left: 0; }
-.panel .shop-list li + li { margin-top: 0; }
-.shop-list li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--fill); align-items: baseline; }
-.shop-list a { font-weight: 800; color: var(--pd); }
-.shop-list span { font-size: .92em; }
-@media (max-width: 640px) { .shop-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
 /* ───────── 긴 문서의 구역 이동: 따라오는 가로 메뉴 + 아래쪽 넘기기 ───────── */
 .snav { position: sticky; top: var(--bar-h); z-index: 22; margin: 0 -10px; padding: 8px 10px 0; background: rgba(241, 245, 251, .92); backdrop-filter: saturate(1.3) blur(12px); border-radius: 0 0 20px 20px; box-shadow: 0 6px 14px -12px rgba(31, 41, 64, .5); }
@@ -888,4 +881,4 @@ html[data-motion='0'] { --dur: 0s; }
 
 /* 손가락으로 누르기 쉬운 크기(44px) */
 input[type='range'] { min-height: 44px; }
-.sec-t a.note, .shop-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.sec-t a.note { display: inline-flex; align-items: center; min-height: 44px; }
