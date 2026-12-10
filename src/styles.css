@@ -744,7 +744,8 @@ html[data-motion='0'] .wave-rider, html[data-motion='0'] .stop-me { animation: n
   .save-t { display: none; }
   .tb-btn { padding: 0 12px; }
   .labbox .lab-top, .labbox .lab-bottom { left: 10px; right: 10px; }
-  .labbox .lab-top { top: 10px; } .labbox .lab-bottom { bottom: 10px; }
+  .labbox .lab-top { top: 10px; flex-wrap: wrap; } .labbox .lab-bottom { bottom: 10px; }
+  .labbox .mini-chart { max-width: 62%; } .labbox .mini-chart .tabs.sm button { padding: 5px 9px; }
   .readout .val { min-width: 86px; padding: 5px 10px; }
   .sess-head .nbadge { width: 52px; height: 52px; font-size: 1.6em; }
   .sess-head h1 { font-size: 1.55em; }

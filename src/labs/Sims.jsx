@@ -304,7 +304,7 @@ export function MagnetSim() {
         <div className="glass small" style={{ alignSelf: 'flex-start', maxWidth: 420 }}>모형 자석 목표: 열림 쪽 <b>7.5{'\u00a0'}g</b><br />닫힘 쪽 2.5{'\u00a0'}g은 와셔와 컵보다 가벼워서 컵으로는 못 재요.</div>
         <div className="glass"><div className="ctrl">
           <label>끼운 종이</label>
-          <div className="tabs" role="group" aria-label="종이 장수">
+          <div className="tabs sm" role="group" aria-label="종이 장수">
             {[0, 1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={sheets === n} onClick={() => again(n)}>{n}장</button>)}
           </div>
         </div>
