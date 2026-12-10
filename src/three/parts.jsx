@@ -76,7 +76,8 @@ export function Scale({ position = [0, 0, 0], w = 1.0, d = 0.8, reading = '0.0 g
 }
 
 // 페트병(옆에서 본 윤곽을 돌려 만듦). 높이 h, 반지름 r, fill 0~1
-export function Bottle({ position = [0, 0, 0], r = 0.33, h = 1.4, fill = 0.5, holeY, tint = '#d6e6fb' }) {
+// cap: 뚜껑을 그릴지. 물을 받거나 빼는 병은 위가 열려 있어야 하므로 뚜껑을 그리지 않는다
+export function Bottle({ position = [0, 0, 0], r = 0.33, h = 1.4, fill = 0.5, holeY, tint = '#d6e6fb', cap = true }) {
   const geo = useMemo(() => {
     const p = [[0.001, 0], [r * 0.9, 0], [r, 0.06 * h], [r, 0.62 * h], [r * 0.78, 0.76 * h], [r * 0.4, 0.86 * h], [r * 0.36, 0.95 * h], [r * 0.38, h]]
     return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 40)
@@ -93,10 +94,12 @@ export function Bottle({ position = [0, 0, 0], r = 0.33, h = 1.4, fill = 0.5, ho
           <meshPhysicalMaterial color={C.water} transparent opacity={0.72} roughness={0.05} clearcoat={1} />
         </mesh>
       )}
-      <mesh position={[0, h + 0.03, 0]}>
-        <cylinderGeometry args={[r * 0.4, r * 0.4, 0.07, 24]} />
-        <meshStandardMaterial color={C.blue} />
-      </mesh>
+      {cap && (
+        <mesh position={[0, h + 0.03, 0]}>
+          <cylinderGeometry args={[r * 0.4, r * 0.4, 0.07, 24]} />
+          <meshStandardMaterial color={C.blue} />
+        </mesh>
+      )}
       {holeY != null && (
         <mesh position={[0, holeY, r + 0.002]}>
           <circleGeometry args={[0.025, 16]} />

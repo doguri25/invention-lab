@@ -84,7 +84,22 @@ const SHOT = process.env.SHOT_DIR
     ok(await page.locator('#b-steps').count() === 0 && await page.locator('table.rec').count() === 0, `빗물 ${n}차시: 도구가 필요한 실험과 기록표가 없음`)
     ok((await page.locator('#b-lab .paper-note').innerText()).includes('종이에 적어요'), `빗물 ${n}차시: 종이에 적을 것을 알려 줌`)
     ok(!/저울|분무기|자석|페트병/.test(await page.locator('#b-mission .tools').innerText()), `빗물 ${n}차시: 준비물에 실험 도구가 없음`)
-    if (n === 4) await shot(page, 'r4_lab', '#b-lab')
+    if (n === 4) {
+      await shot(page, 'r4_lab', '#b-lab')
+      // 자석 실험: 매달린 와셔와 컵(5 g)보다 약한 힘은 잴 수 없다고 알려 주는지
+      const L = page.locator('aside.lab'); await closeHelp(page)
+      await L.getByRole('button', { name: '5장', exact: true }).click(); await page.waitForTimeout(300)
+      ok((await L.locator('.state').innerText()).includes('종이를 줄여요') && await L.locator('.lab-top .glass').count() === 0, '빗물 4차시 화면 실험: 종이 5장은 물을 넣기도 전에 떨어지고 기록으로 남지 않음')
+      await L.getByRole('button', { name: '3장', exact: true }).click()
+      for (let i = 0; i < 60 && !(await L.getByRole('button', { name: '몇 방울(0.2 g)' }).isDisabled()); i++) await L.getByRole('button', { name: '몇 방울(0.2 g)' }).click()
+      const g3 = parseFloat((await L.locator('.state').innerText()).replace(/[^0-9.]/g, ''))
+      ok(g3 > 7.5 && g3 < 9.6, `빗물 4차시 화면 실험: 종이 3장에서 ${g3} g(목표 7.5 g 가까이)`)
+    }
+    if (n === 5) {
+      // 물 빼기: 구멍을 꼭 두 배로 견줄 수 있는지(1.0과 2.0 mm), 뚜껑 없는 병
+      const opts = await page.locator('aside.lab select').first().locator('option').allInnerTexts()
+      ok(['0.5', '1.0', '2.0'].every((v) => opts.some((o) => o.startsWith(v))), '빗물 5차시 화면 실험: 구멍 0.5·1.0·2.0 mm를 고를 수 있음(두 배 견주기)')
+    }
   }
   await page.goto(BASE + '#/s/3'); await page.waitForSelector('#b-recall')
   ok(await page.locator('#b-recall .recall-num').count() === 0, '지난 시간 돌아보기에 평균 칸이 없음')
@@ -100,6 +115,19 @@ const SHOT = process.env.SHOT_DIR
   ok(await tp.locator('#b-hand').count() === 0 && (await names(tp)).some((x) => x.startsWith('화면 실험') && x.includes('각도')), '테이프 3차시 화면 판: 화면 실험만 나옴')
   await toScreen(tp, 5)
   ok((await names(tp)).some((x) => x.startsWith('화면 실험') && x.includes('고무줄')) && await tp.locator('table.rec').count() === 0, '테이프 5차시 화면 판: 화면 실험이 나오고 기록표가 없음')
+  // 고무줄 실험: 안내한 1·2·3개 안에서 약함·알맞음·셈이 모두 나오고, 종이컵에 담을 수 있는 물(180 g) 안에서 끝나는지
+  {
+    const L = tp.locator('aside.lab'); await closeHelp(tp)
+    const seen = []
+    for (const n of [1, 2, 3]) {
+      await L.getByRole('button', { name: n + '개', exact: true }).click()
+      for (let i = 0; i < 40 && !(await L.getByRole('button', { name: '물 10 g' }).isDisabled()); i++) await L.getByRole('button', { name: '물 10 g' }).click()
+      seen.push(await L.locator('.state').innerText())
+    }
+    ok(seen[0].includes('약해요') && seen[1].includes('알맞아요') && seen[2].includes('세요'), '테이프 5차시 화면 실험: 고무줄 1개 약함, 2개 알맞음, 3개 셈')
+    const logs = (await L.locator('.lab-top .glass').innerText()).match(/[0-9.]+ g/g).map(parseFloat)
+    ok(logs.length === 3 && Math.max(...logs) <= 185 && await L.getByRole('button', { name: '4개', exact: true }).count() === 0, `테이프 5차시 화면 실험: 가장 무거운 컵이 ${Math.max(...logs)} g(종이컵에 담을 수 있는 양)`)
+  }
 
   // 4차시: 화면 자
   await toScreen(tp, 4)

@@ -1,5 +1,7 @@
 // 지도안 40분 흐름과 학생 화면 순서가 맞는지 점검
+import { existsSync } from 'node:fs'
 const R = new URL('../src/data/', import.meta.url).pathname
+const PUB = new URL('../public', import.meta.url).pathname
 const { SESSIONS } = await import(R + 'content.js')
 const { TEACH, pick } = await import(R + 'guide.js')
 const { blockName, sequence } = await import(R + 'blocks.js')
@@ -34,7 +36,13 @@ for (const w of ['rain', 'tape']) for (const s of ALL(w)) {
   // 생각해요 id가 겹치지 않는지
   const ids = (s.think || []).map((x) => x.id)
   if (new Set(ids).size !== ids.length) { console.log(`ID ${w} ${s.n}: 겹치는 id`); bad++ }
-  // 그림 파일
+  // 그림 파일: 실험 순서와 장치 그림이 public 아래에 실제로 있는지
+  for (const k of ['steps', 'steps2', 'hand', 'v1', 'v2']) {
+    const blk = s[k]; if (!blk) continue
+    const imgs = [...(blk.items || []).map((it) => (it[0].startsWith('/') ? it[0] : `/steps/${it[0]}.svg`)), ...(blk.fig ? [blk.fig[0]] : [])]
+    for (const src of imgs) if (!existsSync(PUB + src)) { console.log(`IMG ${w} ${s.n}차시: ${src} 파일이 없음`); bad++ }
+  }
+  for (const c of [...(s.learn || []), ...(s.why || [])]) if (c.img && !existsSync(PUB + c.img)) { console.log(`IMG ${w} ${s.n}차시: ${c.img} 파일이 없음`); bad++ }
 }
 console.log(bad ? `문제 ${bad}개` : '지도안 흐름과 학생 화면 순서가 모두 맞음(12개 차시와 화면 실험 판 8개)')
 if (bad) process.exitCode = 1

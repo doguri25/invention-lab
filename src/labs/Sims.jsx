@@ -86,7 +86,7 @@ export function PulleySim({ work }) {
               {THREADS.map(([n], i) => <button key={n} aria-pressed={thread === i} onClick={() => { setThread(i); again() }}>{n}</button>)}
             </div>
             <button className="btn small" disabled={moved} onClick={() => setW(+(w + 1).toFixed(1))}>물 1 g</button>
-            <button className="btn small tone" disabled={moved} onClick={() => setW(+(w + 0.2).toFixed(1))}>한 방울(0.2 g)</button>
+            <button className="btn small tone" disabled={moved} onClick={() => setW(+(w + 0.2).toFixed(1))}>몇 방울(0.2 g)</button>
             <button className="btn ghost small" onClick={again}>새로 하기</button>
           </div>
         </div>
@@ -151,7 +151,7 @@ export function TraySim() {
         <TrayScene g={g} puff={puff} cheer={done ? 1 : 0} />
       </Stage>
       <div className="lab-top">
-        <span className={'state ' + (done ? '' : 'idle')} role="status">{done ? `0.25 mm 도착! ${count}번 뿌렸어요` : '22.5 g까지 뿌려요'}</span>
+        <span className={'state ' + (done ? '' : 'idle')} role="status">{done ? `0.25 mm를 넘었어요! ${count}번 뿌렸어요` : '22.5 g을 넘을 때까지 뿌려요'}</span>
       </div>
       <div className="lab-bottom">
         <div className="readout">
@@ -270,7 +270,7 @@ function MagnetScene({ sheets, cupG, fell, cheer }) {
       <group position={[0, fallY, 0]}>
         <mesh position={[0, wy, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.07, 0.03, 10, 24]} /><meshStandardMaterial color={C.steel} metalness={0.7} roughness={0.3} /></mesh>
         <Rope points={[[0, wy - 0.03, 0], [0, wy - 0.55, 0]]} />
-        <Cup position={[0, wy - 0.95, 0]} fill={Math.min(0.9, (cupG - 5) / 50)} r1={0.13} r2={0.19} h={0.38} />
+        <Cup position={[0, wy - 0.95, 0]} fill={Math.min(0.9, (cupG - HANG) / 50)} r1={0.13} r2={0.19} h={0.38} />
       </group>
       <Label position={[0.45, deskY - 0.14, 0.3]}>종이 {sheets}장</Label>
       <Mascot3D kind="rain" position={[1.6, 0, 0.25]} scale={0.45} cheer={cheer} rotationY={-0.4} mood={fell ? 'wow' : 'smile'} />
@@ -278,15 +278,17 @@ function MagnetScene({ sheets, cupG, fell, cheer }) {
   )
 }
 
+const HANG = 5 // 자석에 매달린 와셔와 빈 컵의 무게(g). 이보다 약한 힘은 컵으로 잴 수 없다
 export function MagnetSim() {
   const [sheets, setSheets] = useState(0)
   const [w, setW] = useState(0)
   const [log, setLog] = useState([])
   const [jit, setJit] = useState(() => wobble(0.05))
   const F = magnetForce(sheets, 48, 0.22) * jit
-  const cup = 5 + w
+  const cup = HANG + w
   const fell = cup > F
-  useEffect(() => { if (fell) setLog((l) => [...l, [`종이 ${sheets}장`, cup]]) }, [fell]) // eslint-disable-line
+  const tooWeak = F < HANG // 물을 넣기도 전에 떨어진다: 이 방법으로는 잴 수 없는 힘
+  useEffect(() => { if (fell && !tooWeak) setLog((l) => [...l, [`종이 ${sheets}장`, cup]]) }, [fell]) // eslint-disable-line
   const again = (n = sheets) => { setSheets(n); setW(0); setJit(wobble(0.05)) }
   return (
     <>
@@ -294,12 +296,12 @@ export function MagnetSim() {
         <MagnetScene sheets={sheets} cupG={cup} fell={fell} cheer={log.length} />
       </Stage>
       <div className="lab-top">
-        <span className={'state ' + (fell ? 'warn' : 'idle')} role="status">{fell ? `툭! ${fmt(cup, 1)} g에서 떨어졌어요` : `컵 ${fmt(cup, 1)} g · 붙어 있어요`}</span>
+        <span className={'state ' + (fell ? 'warn' : 'idle')} role="status">{tooWeak ? `와셔와 컵(${HANG} g)만 달아도 떨어져요. 종이를 줄여요` : fell ? `툭! ${fmt(cup, 1)} g에서 떨어졌어요` : `와셔·컵·물 ${fmt(cup, 1)} g · 붙어 있어요`}</span>
         <span style={{ flex: 1 }} />
         <Log title="떨어진 무게" rows={log} unit="g" />
       </div>
       <div className="lab-bottom">
-        <div className="glass small" style={{ alignSelf: 'flex-start' }}>모형 자석 목표: 열림 쪽 <b>7.5 g</b>, 닫힘 쪽 <b>2.5 g</b></div>
+        <div className="glass small" style={{ alignSelf: 'flex-start', maxWidth: 420 }}>모형 자석 목표: 열림 쪽 <b>7.5{'\u00a0'}g</b><br />닫힘 쪽 2.5{'\u00a0'}g은 와셔와 컵보다 가벼워서 컵으로는 못 재요.</div>
         <div className="glass"><div className="ctrl">
           <label>끼운 종이</label>
           <div className="tabs" role="group" aria-label="종이 장수">
@@ -308,7 +310,7 @@ export function MagnetSim() {
         </div>
         <div className="ctrl" style={{ marginTop: 6 }}>
           <button className="btn small" disabled={fell} onClick={() => setW(+(w + 1).toFixed(1))}>물 1 g</button>
-          <button className="btn tone small" disabled={fell} onClick={() => setW(+(w + 0.2).toFixed(1))}>한 방울</button>
+          <button className="btn tone small" disabled={fell} onClick={() => setW(+(w + 0.2).toFixed(1))}>몇 방울(0.2 g)</button>
           <button className="btn ghost small" onClick={() => again()}>다시 붙이기</button>
         </div></div>
       </div>
@@ -435,6 +437,8 @@ const HOLE_H = 2
 const outflow = (ml, d) => { const h = ml / AREA - HOLE_H; if (h <= 0) return 0; return 0.62 * Math.PI * Math.pow(d / 20, 2) * Math.sqrt(2 * 981 * h) }
 const BCOL = SERIES
 const MARKS = [250, 200, 150, 100]
+const HOLE_OPTS = [0.5, 0.7, 1.0, 1.4, 2.0] // 두 배 짝: 0.5와 1.0, 0.7과 1.4, 1.0과 2.0
+const HOLES0 = [1.0, 1.4, 2.0]
 // 그림에서의 자리: 병은 받침대 위에 있고, 구멍은 100 mL 눈금보다 아래(바닥에서 2 cm)에 있다
 const SHELF = 0.34
 const ML_Y = (0.6 * 1.6) / 500 // 물 1 mL가 병 그림에서 차지하는 높이
@@ -501,12 +505,12 @@ function Marks({ x, numbers }) {
 }
 
 export function DrainSim() {
-  const [holes, setHoles] = useState([0.9, 1.2, 1.6])
+  const [holes, setHoles] = useState(HOLES0)
   const [run, setRun] = useState(false)
   const [speed, setSpeed] = useState(5)
   const [view, setView] = useState('graph')
   const [, setTick] = useState(0)
-  const st = useRef({ t: 0, ml: [300, 300, 300], holes: [0.9, 1.2, 1.6], cross: [{}, {}, {}], hist: [[0, 300, 300, 300]], acc: 0 })
+  const st = useRef({ t: 0, ml: [300, 300, 300], holes: HOLES0, cross: [{}, {}, {}], hist: [[0, 300, 300, 300]], acc: 0 })
   const reset = (h = holes) => { st.current = { t: 0, ml: [300, 300, 300], holes: h, cross: [{}, {}, {}], hist: [[0, 300, 300, 300]], acc: 0 }; setRun(false); setTick((x) => x + 1) }
   const s = st.current
   const done = s.ml.every((m) => m <= 100)
@@ -520,7 +524,7 @@ export function DrainSim() {
         <Table />
         {[-0.9, 0, 0.9].map((x, i) => (
           <group key={x}>
-            <Bottle position={[x, SHELF, 0]} r={0.33} h={1.6} fill={s.ml[i] / 500} holeY={HOLE_Y} />
+            <Bottle position={[x, SHELF, 0]} r={0.33} h={1.6} fill={s.ml[i] / 500} holeY={HOLE_Y} cap={false} />
             <Marks x={x} numbers={i === 0} />
             <Stream x={x} ml={s.ml[i]} d={s.holes[i]} on={run} />
             <Label position={[x, SHELF + 1.6 + 0.26, 0]}><b>{'ABC'[i]}</b>{Math.round(s.ml[i])} mL</Label>
@@ -556,7 +560,7 @@ export function DrainSim() {
                 <span><i className="sw" style={{ background: BCOL[i] }} />병 {'ABC'[i]}</span>
                 <select className="field" style={{ width: 110, padding: '4px 8px' }} value={holes[i]} disabled={run}
                   onChange={(e) => { const h = [...holes]; h[i] = +e.target.value; setHoles(h); reset(h) }}>
-                  {[0.5, 0.7, 0.9, 1.2, 1.6, 2.0].map((d) => <option key={d} value={d}>{d} mm</option>)}
+                  {HOLE_OPTS.map((d) => <option key={d} value={d}>{d.toFixed(1)} mm</option>)}
                 </select>
               </label>
             ))}
@@ -575,33 +579,63 @@ export function DrainSim() {
 }
 
 /* ---------------- 5차시 테이프: 미끄러지는 고무줄 ---------------- */
-const PER_BAND = 30, PEEL = 96, TEAR = 200
+// 책상 끝에 연필 두 자루를 나란히 붙이고, 한쪽 연필에 휴지심을 헐겁게 끼운다. 고무줄을 휴지심과 옆 연필에 벨트처럼 건다.
+// 고무줄을 더 걸수록 휴지심을 더 세게 눌러, 더 무거워야 미끄러져 돈다. 값은 보기로 정한 예시.
+// 종이컵에는 물이 180 g쯤까지만 들어가므로 세 개까지만 잰다(1개 약함, 2개 알맞음, 3개 셈).
+const PER_BAND = 55, PEEL = 96, TEAR = 150
+const DESK_Y = 1.5, PEN_R = 0.04, ROLL_R = 0.22
+const PEN_A = [-0.2, DESK_Y + PEN_R], PEN_B = [0.42, DESK_Y + PEN_R]
+const ROLL_C = [PEN_A[0] + 0.14, PEN_A[1] - 0.07] // 고무줄에 끌려 옆 연필 쪽으로 치우쳐 걸린다
+// 두 원(휴지심, 옆 연필)에 걸린 벨트의 길
+function beltLoop(c1, r1, c2, r2, z) {
+  const d = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]), ph = Math.atan2(c2[1] - c1[1], c2[0] - c1[0]), al = Math.acos((r1 - r2) / d)
+  const pts = []
+  for (let k = 0; k <= 24; k++) { const a = ph + al + ((2 * Math.PI - 2 * al) * k) / 24; pts.push(new THREE.Vector3(c1[0] + r1 * Math.cos(a), c1[1] + r1 * Math.sin(a), z)) }
+  for (let k = 0; k <= 8; k++) { const a = ph - al + (2 * al * k) / 8; pts.push(new THREE.Vector3(c2[0] + r2 * Math.cos(a), c2[1] + r2 * Math.sin(a), z)) }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.05), 96, 0.013, 6, true)
+}
+
 function ClutchScene({ bands, cupG, slip }) {
   const spin = useRef()
   const t = useTween(slip ? 1 : 0, 2)
-  useFrame((_, dt) => { if (spin.current && slip) spin.current.rotation.x += dt * 6 })
-  const y = 1.5
+  useFrame((_, dt) => { if (spin.current && slip) spin.current.rotation.z += dt * 6 })
+  const belts = useMemo(() => [0, 1, 2].map((i) => beltLoop(ROLL_C, ROLL_R + 0.012, PEN_B, PEN_R + 0.012, 0.14 + i * 0.075)), [])
+  const hx = ROLL_C[0] - ROLL_R // 실이 휴지심에서 내려오는 자리
+  const cupY = lerp(0.5, 0.02, t)
   return (
     <group>
       <Table />
-      {[-0.8, 0.8].map((x) => <mesh key={x} position={[x, y / 2, 0]} castShadow><boxGeometry args={[0.1, y, 0.1]} /><meshStandardMaterial color={C.woodDeep} /></mesh>)}
-      <mesh position={[0, y + 0.03, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.04, 0.04, 1.9, 6]} /><meshStandardMaterial color="#fbbc04" /></mesh>
-      <group ref={spin} position={[0, y + 0.03, 0]}>
-        <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.22, 0.22, 0.55, 32, 1, true]} /><meshStandardMaterial color="#efe3d0" side={THREE.DoubleSide} /></mesh>
-        <mesh position={[0.1, 0.22, 0]}><boxGeometry args={[0.05, 0.01, 0.05]} /><meshBasicMaterial color={C.red} /></mesh>
-      </group>
-      {Array.from({ length: bands }, (_, i) => (
-        <mesh key={i} position={[-0.34 - i * 0.05, y + 0.03, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.055, 0.014, 8, 20]} /><meshStandardMaterial color="#c5221f" /></mesh>
+      {/* 책상 */}
+      <mesh position={[0, DESK_Y - 0.04, -0.85]} castShadow receiveShadow><boxGeometry args={[2.6, 0.08, 1.3]} /><meshStandardMaterial color={C.wood} /></mesh>
+      {[[-1.2, -1.4], [1.2, -1.4], [-1.2, -0.3], [1.2, -0.3]].map(([x, z]) => (
+        <mesh key={x + ',' + z} position={[x, (DESK_Y - 0.08) / 2, z]} castShadow><boxGeometry args={[0.08, DESK_Y - 0.08, 0.08]} /><meshStandardMaterial color={C.woodDeep} /></mesh>
       ))}
-      <Rope points={[[0, y + 0.03 - 0.22, 0.0], [0, lerp(0.95, 0.42, t), 0]]} />
-      <Cup position={[0, lerp(0.53, 0.0, t), 0]} fill={Math.min(0.9, (cupG - 5) / 220)} r1={0.13} r2={0.19} h={0.38} />
-      <Label position={[-0.6, y + 0.3, 0]}>고무줄 {bands}개</Label>
+      {/* 책상 끝에 붙인 연필 두 자루와 붙인 테이프 */}
+      {[PEN_A, PEN_B].map(([x, y]) => (
+        <group key={x}>
+          <mesh position={[x, y, -0.05]} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[PEN_R, PEN_R, 1.7, 6]} /><meshStandardMaterial color="#fbbc04" /></mesh>
+          {[-0.75, -0.42].map((z) => <mesh key={z} position={[x, y + PEN_R + 0.004, z]}><boxGeometry args={[0.34, 0.012, 0.13]} /><meshStandardMaterial color="#e8f0fe" transparent opacity={0.85} /></mesh>)}
+        </group>
+      ))}
+      {/* 휴지심: 연필에 헐겁게 걸려 있다 */}
+      <group ref={spin} position={[ROLL_C[0], ROLL_C[1], 0.33]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[ROLL_R, ROLL_R, 0.8, 32, 1, true]} /><meshStandardMaterial color="#efe3d0" side={THREE.DoubleSide} /></mesh>
+        <mesh position={[0, ROLL_R, 0.3]}><boxGeometry args={[0.05, 0.012, 0.12]} /><meshBasicMaterial color={C.red} /></mesh>
+      </group>
+      {/* 고무줄 벨트 */}
+      {belts.slice(0, bands).map((g, i) => <mesh key={i} geometry={g}><meshStandardMaterial color="#c5221f" roughness={0.7} /></mesh>)}
+      {/* 휴지심에 감은 실과 컵 */}
+      <mesh position={[ROLL_C[0], ROLL_C[1], 0.52]}><torusGeometry args={[ROLL_R + 0.008, 0.008, 6, 40]} /><meshStandardMaterial color="#5f6368" /></mesh>
+      <Rope points={[[hx - 0.008, ROLL_C[1], 0.52], [hx - 0.008, cupY + 0.42, 0.52]]} />
+      <Cup position={[hx - 0.008, cupY, 0.52]} fill={Math.min(0.9, (cupG - 5) / 185)} r1={0.13} r2={0.19} h={0.38} />
+      <Label position={[0.98, DESK_Y + 0.16, 0.3]}>고무줄 {bands}개</Label>
+      <Label position={[ROLL_C[0] - 0.62, ROLL_C[1] + 0.12, 0.6]}>휴지심</Label>
     </group>
   )
 }
 
 export function ClutchSim() {
-  const [bands, setBands] = useState(2)
+  const [bands, setBands] = useState(1)
   const [w, setW] = useState(0)
   const [log, setLog] = useState([])
   const [jit, setJit] = useState(() => wobble(0.04))
@@ -610,12 +644,12 @@ export function ClutchSim() {
   const slip = cup > T
   useEffect(() => { if (slip) setLog((l) => [...l, [`고무줄 ${bands}개`, cup]]) }, [slip]) // eslint-disable-line
   const zone = T < PEEL ? ['warn', '약해요: 테이프가 안 벗겨져요'] : T > TEAR ? ['bad', '세요: 종이까지 뜯겨요'] : ['', '알맞아요']
-  const bar = (v) => Math.min(100, (v / 260) * 100) + '%'
+  const bar = (v) => Math.min(100, (v / 200) * 100) + '%'
   return (
     <>
-      <Stage camera={[1.4, 1.9, 3.8]} target={[0, 1.0, 0]} label="미끄러지는 고무줄 실험">
+      <Stage camera={[1.9, 2.3, 4.9]} target={[0, 0.38, 0]} label="미끄러지는 고무줄 실험">
         <ClutchScene bands={bands} cupG={cup} slip={slip} />
-        <Mascot3D kind="tape" position={[1.35, 0, 0.2]} scale={0.42} rotationY={-0.5} cheer={log.length} mood={slip ? 'wow' : 'smile'} />
+        <Mascot3D kind="tape" position={[1.55, 0, 0.4]} scale={0.42} rotationY={-0.5} cheer={log.length} mood={slip ? 'wow' : 'smile'} />
       </Stage>
       <div className="lab-top">
         <span className={'state ' + zone[0]} role="status">고무줄 {bands}개 · {zone[1]}</span>
@@ -627,7 +661,7 @@ export function ClutchSim() {
           <small style={{ fontWeight: 700, color: 'var(--sub)' }}>힘 비교(예시 값)</small>
           {[[`고무줄 ${bands}개 미끄러지는 힘`, T, 'var(--p)'], ['테이프 벗기는 힘(180°, 박스테이프)', PEEL, '#188038'], ['상자 종이가 뜯기는 힘', TEAR, '#d93025']].map(([l, v, c]) => (
             <div key={l} style={{ marginTop: 6 }}>
-              <div className="row small" style={{ justifyContent: 'space-between' }}><span>{l}</span><b>{v} g</b></div>
+              <div className="row small" style={{ justifyContent: 'space-between' }}><span>{l}</span><b>{fmt(v, 0)} g</b></div>
               <div style={{ height: 10, borderRadius: 999, background: '#e8eaed' }}><div style={{ width: bar(v), height: '100%', borderRadius: 999, background: c }} /></div>
             </div>
           ))}
@@ -635,7 +669,7 @@ export function ClutchSim() {
         <div className="glass"><div className="ctrl">
           <label>고무줄</label>
           <div className="tabs" role="group" aria-label="고무줄 개수">
-            {[1, 2, 3, 4, 5, 6].map((n) => <button key={n} aria-pressed={bands === n} onClick={() => { setBands(n); setW(0); setJit(wobble(0.04)) }}>{n}개</button>)}
+            {[1, 2, 3].map((n) => <button key={n} aria-pressed={bands === n} onClick={() => { setBands(n); setW(0); setJit(wobble(0.04)) }}>{n}개</button>)}
           </div>
           <button className="btn small" disabled={slip} onClick={() => setW(w + 10)}>물 10 g</button>
           <button className="btn tone small" disabled={slip} onClick={() => setW(w + 2)}>물 2 g</button>

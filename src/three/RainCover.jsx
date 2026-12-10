@@ -15,8 +15,8 @@ const PT = 1.66 // 위 도르래 높이. 물병이 가장 높이 올라와도 �
 const BX = 1.01 // 물병이 매달린 곳
 const BH = 0.36 // 물병 높이(2 L 병)
 const BYC = 0.17 // 덮개가 닫혔을 때(맨 아래) 물병 바닥 높이
-const HY = 0.035 // 물병 바닥에서 물구멍까지 높이
-const ROD = BYC + 0.029 // 받침 막대 높이: 물병이 맨 아래일 때 집게 손잡이에 닿는다
+const HY = 0.013 // 물병 바닥에서 물구멍까지 높이. 구멍 아래에 고인 물은 빠지지 않으므로 구멍은 맨 아래에 붙어 있어야 한다(10 g 아래까지 빠져야 다시 열림)
+const ROD = BYC + HY - 0.006 // 받침 막대 높이: 물병이 맨 아래일 때 집게 손잡이에 닿는다
 const PLATE = 1.8 // 받이판 높이. 물병이 가장 높을 때보다 위에 있어야 물이 흘러든다
 
 function Pleats({ xf }) {
@@ -179,7 +179,7 @@ export function RainCoverModel({ c = 0, water = 0, rate = 0, draining = false, l
       <Rope points={[[xf - 0.04, RY, 0], [-MX + 0.06, RY, 0], [-MX, RY + 0.06, 0], [-MX, PT, 0], [-MX - 0.08, PT + 0.08, 0], [-BX, PT, 0], [-BX, wy + 0.2, 0]]} />
       {/* 물병 */}
       <group onClick={hit('bottle')}>
-        <Bottle position={[BX, by, 0]} r={0.08} h={BH} fill={Math.min(1, water / RAIN.bottleMax)} />
+        <Bottle position={[BX, by, 0]} r={0.08} h={BH} fill={Math.min(1, water / RAIN.bottleMax)} cap={false} />
         {highlight === 'bottle' && <mesh position={[BX, by + BH / 2, 0]}><sphereGeometry args={[0.2, 16, 12]} /><meshBasicMaterial color="#ffb300" transparent opacity={0.25} /></mesh>}
       </group>
       {/* 물구멍: 물병 아래쪽에 달려 물병과 함께 오르내린다. 빨래집게가 막고 있다가 물병이 맨 아래로 오면 받침 막대가 집게 손잡이를 밀어 올려 열린다 */}
