@@ -688,8 +688,9 @@ function Guide({ sec }) {
             <div><h3 className="h3">그날 학생이 할 일</h3><ol>{G.expert.todo.map((g) => <li key={g}>{R(g)}</li>)}</ol></div>
           </div>
           <h3 className="h3">질문 예시</h3>
+          <p className="small muted">{R(G.expert.qNote)}</p>
           <div className="grid-2 inner">
-            {['rain', 'tape'].map((w) => <div key={w}><b className="sub-t"><span className={'chip ' + w}>{WORKS[w].name}</span></b><ul>{G.expert.questions[w].map((q) => <li key={q}>{R(q)}</li>)}</ul></div>)}
+            {['rain', 'tape'].map((w) => <div key={w}><b className="sub-t"><span className={'chip ' + w}>{WORKS[w].name}</span></b><ol>{G.expert.questions[w].map((q) => <li key={q}>{R(q)}</li>)}</ol></div>)}
           </div>
           <h3 className="h3">지도가 끝난 뒤</h3>
           <ul>{G.expert.after.map((g) => <li key={g}>{R(g)}</li>)}</ul>
